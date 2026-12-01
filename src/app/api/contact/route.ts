@@ -76,6 +76,13 @@ export async function POST(request: NextRequest) {
       emailNotificationStatus: "pending",
     });
 
+    const emailMessage = [
+      `Phone: ${trimmedPhone}`,
+      typeof message === "string" && message.trim() ? message.trim() : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
     const emailResponse = await fetch(
       "https://api.emailjs.com/api/v1.0/email/send",
       {
@@ -92,7 +99,7 @@ export async function POST(request: NextRequest) {
             name: name.trim(),
             email: email.trim(),
             phone: trimmedPhone,
-            message: typeof message === "string" ? message : "",
+            message: emailMessage,
             time: new Date().toLocaleString(),
           },
         }),
