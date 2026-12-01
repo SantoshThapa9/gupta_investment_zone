@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
+import { signIn, signOut, useSession } from "next-auth/react";
 
 const navLinks = [
   { href: "/#home", label: "Home" },
@@ -19,6 +20,33 @@ export default function Navigation({
   accountOpeningHref: string;
 }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { data: session, status } = useSession();
+
+  const renderAuthButton = (mobile = false) => {
+    if (status === "loading") return null;
+
+    if (session?.user) {
+      return (
+        <button
+          type="button"
+          onClick={() => signOut({ callbackUrl: "/" })}
+          className={`${mobile ? "mt-2 w-full" : ""} rounded-full border border-white/20 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-white/10`}
+        >
+          Sign out{session.user.name ? ` · ${session.user.name}` : ""}
+        </button>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => signIn("google", { callbackUrl: "/" })}
+        className={`${mobile ? "mt-2 w-full" : ""} rounded-full border border-white/20 px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-white/10`}
+      >
+        Continue with Google
+      </button>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#183a2b] text-[#f3f5ec] shadow-lg shadow-[#10271c]/10">
@@ -61,15 +89,18 @@ export default function Navigation({
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="rounded-full border border-white/15 p-2.5 text-[#e8eee4] transition-colors hover:bg-white/10 md:hidden"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isMenuOpen}
-        >
-          {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
+        <div className="flex items-center gap-3">
+          <div className="hidden md:block">{renderAuthButton()}</div>
+          <button
+            type="button"
+            className="rounded-full border border-white/15 p-2.5 text-[#e8eee4] transition-colors hover:bg-white/10 md:hidden"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+          >
+            {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
       </div>
 
       {isMenuOpen && (
@@ -88,7 +119,8 @@ export default function Navigation({
                 {label}
               </Link>
             ))}
-            <Link
+            {renderAuthButton(true)}
+            <a
               href={accountOpeningHref}
               target={accountOpeningHref.startsWith("/") ? undefined : "_blank"}
               rel={
@@ -100,7 +132,7 @@ export default function Navigation({
               className="mt-3 rounded-full bg-[#c4d6aa] px-4 py-3.5 text-center text-sm font-semibold text-[#183a2b]"
             >
               Open a demat account
-            </Link>
+            </a>
           </nav>
         </div>
       )}

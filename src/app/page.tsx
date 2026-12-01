@@ -22,6 +22,7 @@ import {
 import SignatureVideo from "@/components/SignatureVideo";
 import OfficeMap from "@/components/OfficeMap";
 import ContactForm from "@/components/ContactForm";
+import LatestYoutubeShort from "@/components/LatestYoutubeShort";
 import { accountOpeningHref, siteConfig, socialLinks } from "@/data/siteConfig";
 
 const socialIcons: Record<string, LucideIcon> = {
@@ -168,9 +169,9 @@ export default function Home() {
               and service areas.
             </p>
             <div className="hero-actions">
-              <Link href={accountOpeningHref} className="button-primary">
+              <a href={accountOpeningHref} className="button-primary">
                 Open a demat account <ArrowUpRight size={17} />
-              </Link>
+              </a>
               <Link href="/#community" className="button-text">
                 Follow market updates <ArrowRight size={16} />
               </Link>
@@ -257,31 +258,34 @@ export default function Home() {
                 " Join Telegram for timely market signals and updates."}
             </p>
           </div>
-          <div className="community-links">
-            {socialLinks.map(({ label, href }) => {
-              const Icon = socialIcons[label] ?? ArrowUpRight;
+          <div className="community-content">
+            <div className="community-links">
+              {socialLinks.map(({ label, href }) => {
+                const Icon = socialIcons[label] ?? ArrowUpRight;
 
-              return (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="community-link"
-                >
-                  <span className="community-icon"><Icon size={18} /></span>
-                  <span>
-                    <strong>{label === "YouTube" ? "Subscribe on YouTube" : label === "Telegram" ? "Join Telegram" : `Follow on ${label}`}</strong>
-                    <small>{socialDescriptions[label]}</small>
-                  </span>
-                  <ArrowUpRight size={17} className="community-arrow" />
-                </a>
-              );
-            })}
-            <p className="community-disclaimer">
-              Market content is for information and education only, not a
-              guarantee of returns or personalized investment advice.
-            </p>
+                return (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="community-link"
+                  >
+                    <span className="community-icon"><Icon size={18} /></span>
+                    <span>
+                      <strong>{label === "YouTube" ? "Subscribe on YouTube" : label === "Telegram" ? "Join Telegram" : `Follow on ${label}`}</strong>
+                      <small>{socialDescriptions[label]}</small>
+                    </span>
+                    <ArrowUpRight size={17} className="community-arrow" />
+                  </a>
+                );
+              })}
+              <p className="community-disclaimer">
+                Market content is for information and education only, not a
+                guarantee of returns or personalized investment advice.
+              </p>
+            </div>
+            <LatestYoutubeShort />
           </div>
         </section>
       )}
@@ -317,9 +321,9 @@ export default function Home() {
               Explore demat account opening, Angel One trading tools, current
               charges, and general investor education in one place.
             </p>
-            <Link href={accountOpeningHref} className="underlined-link">
+            <a href={accountOpeningHref} className="underlined-link">
               Start your account application <ArrowRight size={16} />
-            </Link>
+            </a>
           </div>
         </div>
         <div className="benefit-grid">
@@ -367,9 +371,9 @@ export default function Home() {
             <div className="section-kicker"><span>03</span> YOUR FIRST THREE STEPS</div>
             <h2>Getting started<br />should feel <em>simple.</em></h2>
             <p>We&apos;ll help you through the process, one clear step at a time.</p>
-            <Link href={accountOpeningHref} className="button-primary">
+            <a href={accountOpeningHref} className="button-primary">
               Let&apos;s get started <ArrowUpRight size={17} />
-            </Link>
+            </a>
           </div>
           <div className="steps-list">
             {steps.map((step, index) => (
@@ -470,9 +474,9 @@ export default function Home() {
           <div className="section-kicker"><span>05</span> THE NEXT MOVE IS YOURS</div>
           <h2>Your future has<br />a first step.</h2>
           <p>Start a conversation. We&apos;ll help you take it from there.</p>
-          <Link href={accountOpeningHref} className="button-light">
+          <a href={accountOpeningHref} className="button-light">
             Open a demat account <ArrowUpRight size={17} />
-          </Link>
+          </a>
         </div>
         <span className="closing-caption">A MORE CONFIDENT START BEGINS HERE</span>
       </section>

@@ -1,21 +1,22 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import emailjs from "@emailjs/browser";
 import { Button } from "@/components/ui/Button";
 import { CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 
-type FormStatus = "idle" | "loading" | "success" | "error";
+type FormStatus = "idle" | "loading" | "success" | "saved" | "error";
 
 interface FormData {
   name: string;
   email: string;
+  phone: string;
   message: string;
 }
 
 const initialForm: FormData = {
   name: "",
   email: "",
+  phone: "",
   message: "",
 };
 
@@ -28,15 +29,11 @@ export default function ContactForm({
   const [status, setStatus] = useState<FormStatus>("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-  const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-  const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     setForm((prev) => ({ ...prev, [e.target.id]: e.target.value }));
-    if (status === "error") {
+    if (status !== "idle" && status !== "loading") {
       setStatus("idle");
       setErrorMessage("");
     }
@@ -45,31 +42,24 @@ export default function ContactForm({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (!serviceId || !templateId || !publicKey) {
-      setStatus("error");
-      setErrorMessage(
-        "Email service is not configured. Please add EmailJS environment variables."
-      );
-      return;
-    }
-
     setStatus("loading");
     setErrorMessage("");
 
     try {
-      await emailjs.send(
-        serviceId,
-        templateId,
-        {
-          from_name: form.name,
-          from_email: form.email,
-          message: form.message,
-          to_name: "Gupta Investment Zone",
-        },
-        publicKey
-      );
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const result = (await response.json()) as {
+        success?: boolean;
+        emailSent?: boolean;
+      };
+      if (!response.ok || !result.success) {
+        throw new Error("Contact submission failed");
+      }
 
-      setStatus("success");
+      setStatus(result.emailSent ? "success" : "saved");
       setForm(initialForm);
     } catch {
       setStatus("error");
@@ -115,7 +105,23 @@ export default function ContactForm({
         />
       </div>
 
-   
+      <div>
+        <label htmlFor="phone" className="block text-sm font-medium mb-2">
+          Phone Number *
+        </label>
+        <input
+          type="tel"
+          id="phone"
+          required
+          autoComplete="tel"
+          inputMode="tel"
+          value={form.phone}
+          onChange={handleChange}
+          disabled={status === "loading"}
+          className="w-full px-3 py-2 border-b border-gray-300 shadow-sm rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-60"
+          placeholder="Include country code if needed"
+        />
+      </div>
 
       <div>
         <label htmlFor="message" className="block text-sm font-medium mb-2">
@@ -133,7 +139,10 @@ export default function ContactForm({
       </div>
 
       {status === "success" && (
-        <div className="flex items-start gap-2 p-3 rounded-lg bg-green-50 text-green-800 border border-green-200">
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-green-800"
+        >
           <CheckCircle size={18} className="mt-0.5 shrink-0" />
           <p className="text-sm">
             Thank you! Your message has been sent. We will review it and get
@@ -142,12 +151,41 @@ export default function ContactForm({
         </div>
       )}
 
+      {status === "saved" && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900"
+        >
+          <CheckCircle size={18} className="mt-0.5 shrink-0" />
+          <p className="text-sm">
+            Your enquiry was saved, but its email notification could not be
+            sent. Please don&apos;t submit it again. You can contact us at{" "}
+            {contactEmail ? (
+              <a className="underline" href={`mailto:${contactEmail}`}>
+                {contactEmail}
+              </a>
+            ) : (
+              "our listed email address"
+            )}
+            .
+          </p>
+        </div>
+      )}
+
       {status === "error" && (
-        <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 text-red-800 border border-red-200">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-800"
+        >
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
           <p className="text-sm">{errorMessage}</p>
         </div>
       )}
+
+      <p className="text-xs text-gray-600">
+        Your contact details and message are stored so we can respond to your
+        enquiry.
+      </p>
 
       <Button type="submit" disabled={status === "loading"}>
         {status === "loading" ? (

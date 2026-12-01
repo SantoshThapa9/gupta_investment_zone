@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Chatbot from "@/components/Chatbot";
 import { Poppins, Orbitron, Inter } from "next/font/google";
 import { accountOpeningHref } from "@/data/siteConfig";
+import { Providers } from "@/app/providers";
 
 const font1 = Inter({
   subsets: ["latin"],
@@ -120,12 +121,12 @@ export default function RootLayout({
       className={`${font1.variable} ${font2.variable} ${font3.variable}`}
     >
       <body>
-        <Navigation
-          accountOpeningHref={accountOpeningHref}
-        />
-        {children}
-        <Footer />
-        <Chatbot />
+        <Providers>
+          <Navigation accountOpeningHref={accountOpeningHref} />
+          {children}
+          <Footer />
+          <Chatbot />
+        </Providers>
       </body>
     </html>
   );

@@ -101,7 +101,10 @@ export default function Footer() {
       <div className="border-t border-foreground/10">
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-5 py-5 text-xs text-foreground/50 sm:flex-row sm:px-8">
           <span>© {new Date().getFullYear()} Gupta Investment Zone</span>
-          <span>Investing involves risk. Please make informed decisions.</span>
+          <span>
+            Enquiries and Google sign-ins are stored in MongoDB. Investing
+            involves risk.
+          </span>
         </div>
       </div>
     </footer>
