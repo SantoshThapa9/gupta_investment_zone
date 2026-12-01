@@ -31,4 +31,4 @@ export const socialLinks = [
   { label: "Telegram", href: siteConfig.telegramLink },
 ].filter((link) => link.href);
 
-export const accountOpeningHref = siteConfig.accountOpeningLink || "/#contact";
+export const accountOpeningHref = "/api/track/account-open";

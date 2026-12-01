@@ -18,6 +18,8 @@ interface Message {
   text: string;
 }
 
+const MAX_MESSAGE_LENGTH = 1200;
+
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -26,6 +28,9 @@ export default function Chatbot() {
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const isSendingRef = useRef(false);
+  const sendTimesRef = useRef<number[]>([]);
+  const rateLimitNoticeUntilRef = useRef(0);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -33,27 +38,65 @@ export default function Chatbot() {
 
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || isTyping) return;
+    if (
+      !trimmed ||
+      trimmed.length > MAX_MESSAGE_LENGTH ||
+      isSendingRef.current
+    ) {
+      return;
+    }
 
-    const updatedMessages = [
-      ...messages,
-      { role: "user" as const, text: trimmed },
-    ];
-    setMessages(updatedMessages);
+    const now = Date.now();
+    const recentSendTimes = sendTimesRef.current.filter(
+      (sentAt) => now - sentAt < 60_000,
+    );
+    if (recentSendTimes.length >= 5) {
+      if (now >= rateLimitNoticeUntilRef.current) {
+        const waitSeconds = Math.ceil(
+          (recentSendTimes[0] + 60_000 - now) / 1000,
+        );
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            text: `You’ve reached the chat limit. Please wait ${waitSeconds} seconds before sending another message.`,
+          },
+        ]);
+        rateLimitNoticeUntilRef.current = now + waitSeconds * 1000;
+      }
+      return;
+    }
+
+    isSendingRef.current = true;
+    sendTimesRef.current = [...recentSendTimes, now];
+    setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setInput("");
     setIsTyping(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
+    let failureMessage =
+      "Sorry, I couldn't get a response just now. Please try again.";
 
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: updatedMessages
-            .filter((message, index) => index !== 0 || message.role !== "assistant")
-            .slice(-12)
-            .map(({ role, text }) => ({ role, content: text })),
+          messages: [
+            ...messages
+              .slice(1)
+              .slice(-6)
+              .map(({ role, text }) => ({ role, content: text })),
+            { role: "user", content: trimmed },
+          ],
         }),
+        signal: controller.signal,
       });
+      if (response.status === 429) {
+        failureMessage =
+          "You’ve reached the chat limit. Please wait before trying again.";
+        throw new Error("Chat rate limit exceeded");
+      }
       const data = (await response.json()) as { answer?: string; error?: string };
       if (!response.ok || typeof data.answer !== "string" || !data.answer) {
         throw new Error(data.error || "Chat request failed");
@@ -65,10 +108,12 @@ export default function Chatbot() {
         ...prev,
         {
           role: "assistant",
-          text: "Sorry, I couldn't get a response just now. Please try again.",
+          text: failureMessage,
         },
       ]);
     } finally {
+      window.clearTimeout(timeoutId);
+      isSendingRef.current = false;
       setIsTyping(false);
     }
   };
@@ -205,6 +250,7 @@ export default function Chatbot() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type your question…"
               aria-label="Your message"
+              maxLength={MAX_MESSAGE_LENGTH}
               className="min-w-0 flex-1 rounded-full border border-[#dfe7dc] bg-[#f8faf7] px-4 py-3 text-sm text-[#263b2e] outline-none transition placeholder:text-[#8b978d] focus:border-[#75a17d] focus:ring-2 focus:ring-[#397451]/15"
               disabled={isTyping}
             />

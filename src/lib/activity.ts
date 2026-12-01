@@ -21,11 +21,23 @@ export interface ContactEnquiry extends ActivityIdentity {
   emailNotificationStatus: "pending" | "sent" | "failed";
 }
 
+export interface AccountOpenClick {
+  visitorId: string;
+  clickedAt: Date;
+}
+
 export async function getContactEnquiries(): Promise<
   Collection<ContactEnquiry>
 > {
   const database = await getDatabase();
   return database.collection<ContactEnquiry>("contact_enquiries");
+}
+
+export async function getAccountOpenClicks(): Promise<
+  Collection<AccountOpenClick>
+> {
+  const database = await getDatabase();
+  return database.collection<AccountOpenClick>("account_open_clicks");
 }
 
 export function getVisitorId(request: NextRequest): {

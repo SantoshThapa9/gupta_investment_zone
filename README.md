@@ -62,7 +62,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 - **Enquiries:** `/api/contact` saves each form submission—including phone number and submission time—to `contact_enquiries`, then sends an EmailJS notification. If notification delivery fails, the saved enquiry is retained. Add `{{phone}}` to the EmailJS template to include the number in the email.
 - **Google sign-in:** user profile details are upserted into the `users` collection. Sessions use signed JWT cookies.
-- **Chat assistant:** requests use the server-side OpenAI API and `src/data/siteKnowledge.ts`. Chat transcripts are not stored in MongoDB.
+- **Chat assistant:** requests use the server-side OpenAI API and `src/data/siteKnowledge.ts`. Chat transcripts are not stored in MongoDB. The API requires a same-origin request, caps request size and message history, and uses MongoDB-backed per-visitor and per-IP limits (5/minute and 40/day per visitor; 20/minute and 100/day per IP). These limits fail closed if MongoDB is unavailable. Ensure your hosting proxy sets a trustworthy client IP in `x-real-ip` or `x-forwarded-for`; also configure OpenAI spend limits and alerts.
 - **Account links:** point directly to Angel One; account-link clicks are not tracked or stored.
 - **Latest Short:** loaded from the configured channel's public YouTube feed and cached for 15 minutes; no YouTube API key is needed.
 

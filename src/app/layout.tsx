@@ -3,43 +3,34 @@ import "./globals.css";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import Chatbot from "@/components/Chatbot";
-import { Poppins, Orbitron, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { accountOpeningHref } from "@/data/siteConfig";
 import { Providers } from "@/app/providers";
 
-const font1 = Inter({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font1",
-});
-const font2 = Poppins({
+const inter = Inter({
   subsets: ["latin"],
   display: "swap",
-  weight: ["400", "700"],
-  variable: "--font2",
-});
-const font3 = Orbitron({
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "700"],
-  variable: "--font3",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gupta-investment-zone.vercel.app/"),
 
+  applicationName: "Gupta Investment Zone",
+
   title: {
-    default:
-      "Gupta Investment Zone | Online Demat Account Guidance",
+    default: "Gupta Investment Zone | Angel One Demat Account Guidance",
     template: "%s | Gupta Investment Zone",
   },
 
   description:
-    "Based in Jamshedpur, Gupta Investment Zone offers online guidance on Angel One demat account opening, trading tools, and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
+    "Based in Jamshedpur, Gupta Investment Zone offers online guidance for opening an Angel One demat account, understanding trading tools, and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
 
   keywords: [
     "Gupta Investment Zone",
     "Gupta Investment Zone Jamshedpur",
+    "demat account Mango Jamshedpur",
     "demat account Jamshedpur",
     "Angel One demat account",
     "stock market trading",
@@ -54,7 +45,7 @@ export const metadata: Metadata = {
     },
   ],
 
-  creator: "Gupta Investment Zone",
+  creator: "Santosh Thapa",
 
   publisher: "Gupta Investment Zone",
 
@@ -118,7 +109,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${font1.variable} ${font2.variable} ${font3.variable}`}
+      className={inter.variable}
     >
       <body>
         <Providers>

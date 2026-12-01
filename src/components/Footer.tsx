@@ -5,6 +5,8 @@ import { siteConfig, socialLinks } from "@/data/siteConfig";
 const quickLinks = [
   { href: "/#home", label: "Home" },
   { href: "/#services", label: "Demat & trading" },
+  { href: "/learn/stock-market-basics", label: "Stock market basics" },
+  { href: "/learn/trading-basics", label: "Trading basics" },
   { href: "/#community", label: "Follow us" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
@@ -15,7 +17,7 @@ export default function Footer() {
     <footer className="border-t border-foreground/10 bg-background text-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.5fr_.75fr_1fr]">
         <div>
-          <Link href="/#home" className="font-font3 text-sm font-semibold tracking-tight">
+          <Link href="/#home" className="text-sm font-semibold tracking-tight">
             Gupta Investment Zone
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-7 text-foreground/60">
@@ -105,6 +107,14 @@ export default function Footer() {
             Enquiries and Google sign-ins are stored in MongoDB. Investing
             involves risk.
           </span>
+          <a
+            href="https://santosh-gamma.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-primary"
+          >
+            Site by Santosh Thapa
+          </a>
         </div>
       </div>
     </footer>

@@ -122,21 +122,36 @@ const faqs = [
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Gupta Investment Zone",
-  url: "https://gupta-investment-zone.vercel.app/",
-  logo: "https://gupta-investment-zone.vercel.app/logo.png",
-  description:
-    "Jamshedpur-based authorized Angel One partner offering online demat account guidance and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
-  telephone: siteConfig.contactNumber,
-  email: siteConfig.officialGmail,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Mango, Jamshedpur",
-    addressRegion: "Jharkhand",
-    addressCountry: "IN",
-  },
-  sameAs: socialLinks.map(({ href }) => href),
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://gupta-investment-zone.vercel.app/#organization",
+      name: "Gupta Investment Zone",
+      url: "https://gupta-investment-zone.vercel.app/",
+      logo: "https://gupta-investment-zone.vercel.app/logo.png",
+      description:
+        "Jamshedpur-based authorized Angel One partner offering online demat account guidance and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
+      telephone: siteConfig.contactNumber,
+      email: siteConfig.officialGmail,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Mango, Jamshedpur",
+        addressRegion: "Jharkhand",
+        addressCountry: "IN",
+      },
+      sameAs: socialLinks.map(({ href }) => href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://gupta-investment-zone.vercel.app/#website",
+      name: "Gupta Investment Zone",
+      url: "https://gupta-investment-zone.vercel.app/",
+      inLanguage: "en-IN",
+      publisher: {
+        "@id": "https://gupta-investment-zone.vercel.app/#organization",
+      },
+    },
+  ],
 };
 
 export default function Home() {
@@ -289,6 +304,46 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section aria-labelledby="learning-heading" className="section-wrap py-16 sm:py-20">
+        <div className="section-kicker"><span>LEARN</span> STOCK MARKET & TRADING BASICS</div>
+        <h2 id="learning-heading" className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
+          Start with the basics. Make informed decisions.
+        </h2>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-foreground/65 sm:text-base">
+          Explore clear, beginner-friendly explanations of India&apos;s stock
+          market, demat accounts, trading orders, and the risks involved.
+          Educational information only—not investment advice.
+        </p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <Link
+            href="/learn/stock-market-basics"
+            className="rounded-2xl border border-foreground/10 p-6 transition-colors hover:border-primary/40"
+          >
+            <h3 className="text-lg font-semibold">Stock market basics</h3>
+            <p className="mt-2 text-sm leading-6 text-foreground/65">
+              Learn what shares, exchanges, indices, and demat accounts are,
+              and how a trade moves from an order to settlement.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
+              Read the beginner&apos;s guide <ArrowRight size={15} />
+            </span>
+          </Link>
+          <Link
+            href="/learn/trading-basics"
+            className="rounded-2xl border border-foreground/10 p-6 transition-colors hover:border-primary/40"
+          >
+            <h3 className="text-lg font-semibold">Trading basics</h3>
+            <p className="mt-2 text-sm leading-6 text-foreground/65">
+              Understand common order types, delivery and intraday trading,
+              costs, and why risk controls matter.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
+              Explore trading concepts <ArrowRight size={15} />
+            </span>
+          </Link>
+        </div>
+      </section>
 
       <section className="featured-video-section">
         <div className="featured-video-grid section-wrap">
