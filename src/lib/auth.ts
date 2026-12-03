@@ -20,11 +20,15 @@ const authOptions: NextAuthConfig = {
         if (!user.email) {
           throw new Error("Google sign-in did not provide an email address");
         }
-        await saveGoogleUser({
-          googleId: account.providerAccountId,
-          name: user.name ?? null,
-          email: user.email,
-        });
+        try {
+          await saveGoogleUser({
+            googleId: account.providerAccountId,
+            name: user.name ?? null,
+            email: user.email,
+          });
+        } catch (error) {
+          console.error("Google user profile persistence failed", error);
+        }
       }
       return true;
     },

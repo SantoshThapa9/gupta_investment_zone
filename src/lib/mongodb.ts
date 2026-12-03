@@ -18,7 +18,10 @@ export function getMongoClient(): Promise<MongoClient> {
     return cachedConnection.promise;
   }
 
-  const client = new MongoClient(uri);
+  const client = new MongoClient(uri, {
+    maxPoolSize: 5,
+    minPoolSize: 0,
+  });
   client.on("topologyClosed", () => {
     if (globalForMongo.mongoClientConnection?.client === client) {
       globalForMongo.mongoClientConnection = undefined;

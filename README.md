@@ -1,112 +1,167 @@
 # Gupta Investment Zone
 
-**A digital-first experience for discovering investment tools, learning about markets, and connecting with local guidance.**
+Next.js application for market education, Angel One account-opening guidance, course
+sales, enquiries, and Jamshedpur office information.
 
-Based in Jamshedpur, Gupta Investment Zone helps visitors take the next step toward opening an Angel One account. Eligibility and service availability are subject to Angel One's requirements.
+**Production:** [gupta-investment-zone.vercel.app](https://gupta-investment-zone.vercel.app/)
 
-## Built for business growth
+## Stack
 
-- **Turn interest into action:** clear account-opening calls to action and an easy-to-use enquiry form.
-- **Build trust:** useful market information, video content, FAQs, and a business presence across four social channels.
-- **Stay connected:** contact enquiries capture name, email, phone number, and message, then save them in MongoDB and notify the team through EmailJS.
-- **Answer questions:** a website assistant uses approved site information to respond to visitors.
-- **Reach more people:** responsive layouts, search metadata, and the latest YouTube Short support discovery across devices.
+- Next.js 15, React 19, TypeScript
+- Tailwind CSS 4
+- MongoDB
+- NextAuth.js with Google OAuth
+- EmailJS
+- OpenAI-compatible chat API
+- Razorpay
+- YouTube public channel feed
 
-## Technology
+## Features
 
-Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · MongoDB · OpenAI · Google OAuth · EmailJS
+- Responsive marketing and education pages
+- Google authentication
+- MongoDB-backed enquiries and account activity
+- EmailJS enquiry notifications
+- OpenAI-backed website assistant with request and rate limits
+- Razorpay course checkout, signature verification, and payment webhooks
+- Latest YouTube Short feed with a 15-minute cache
+- SEO metadata, canonical URLs, sitemap, robots, and structured data
 
-## Run locally
+## Requirements
 
-**Requirements:** Node.js 18.18+ and npm.
+- Node.js 18.18 or newer
+- npm
+- MongoDB database
+- Google OAuth credentials
+- EmailJS account
+- OpenAI API key
+- Razorpay account for course payments
+
+## Local development
 
 ```bash
-git clone <repository-url>
-cd gupta-investment-zone
 npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-Create `.env.local` in the project root:
+Open `http://localhost:3000`.
 
-```env
-EMAILJS_SERVICE_ID=your_service_id
-EMAILJS_TEMPLATE_ID=your_template_id
-EMAILJS_PUBLIC_KEY=your_public_key
-EMAILJS_PRIVATE_KEY=your_private_key
+Restart the development server after changing environment variables.
 
-MONGODB_URI=your_mongodb_connection_string
-MONGODB_DB=gupta_investment_zone
-OPENAI_API_KEY=your_openai_api_key
-GOOGLE_CLIENT_ID=your_google_oauth_client_id
-GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=your_random_auth_secret
+## Environment configuration
 
-RAZORPAY_KEY_ID=rzp_test_replace_with_your_key_id
-RAZORPAY_KEY_SECRET=replace_with_your_key_secret
-RAZORPAY_WEBHOOK_SECRET=replace_with_your_webhook_secret
+Copy [`.env.example`](./.env.example) and provide environment-specific values.
+
+| Variable | Scope | Required | Purpose |
+| --- | --- | --- | --- |
+| `MONGODB_URI` | Server | Yes | MongoDB connection string |
+| `MONGODB_DB` | Server | No | Database name; defaults to `gupta_investment_zone` |
+| `GOOGLE_CLIENT_ID` | Server | Yes | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Server | Yes | Google OAuth client secret |
+| `NEXTAUTH_SECRET` or `AUTH_SECRET` | Server | Yes | Session signing secret |
+| `NEXTAUTH_URL` | Server | Recommended | Canonical application origin |
+| `EMAILJS_SERVICE_ID` | Server | For enquiries | EmailJS service ID |
+| `EMAILJS_TEMPLATE_ID` | Server | For enquiries | EmailJS template ID |
+| `EMAILJS_PUBLIC_KEY` | Server | For enquiries | EmailJS public key |
+| `EMAILJS_PRIVATE_KEY` | Server | For enquiries | EmailJS private key |
+| `OPENAI_API_KEY` | Server | For chat | OpenAI API key |
+| `OPENAI_MODEL` | Server | No | Model name; defaults to `gpt-4o-mini` |
+| `RAZORPAY_KEY_ID` | Server | For payments | Razorpay public key ID |
+| `RAZORPAY_KEY_SECRET` | Server | For payments | Razorpay secret key |
+| `RAZORPAY_WEBHOOK_SECRET` | Server | For payments | Razorpay webhook signing secret |
+
+Never commit secrets or use `NEXT_PUBLIC_*` variables for credentials.
+
+Generate a session secret:
+
+```bash
+openssl rand -base64 32
 ```
 
-An example environment file is available in [`.env.example`](./.env.example). Replace the sample Razorpay values with keys from your Razorpay dashboard. Configure a webhook to `https://your-domain/api/course/webhook` and subscribe to the `payment.captured` event; use its webhook secret for `RAZORPAY_WEBHOOK_SECRET`. `MONGODB_DB` is optional (defaults to `gupta_investment_zone`), and `OPENAI_MODEL` is optional (defaults to `gpt-4o-mini`). Keep secrets server-side; never expose them as `NEXT_PUBLIC_*` variables. Restart the dev server after changing environment variables.
+### Google OAuth
 
-In Google Cloud Console, allow this redirect URI for local development:
+Register the following callback URL for local development:
 
 ```text
 http://localhost:3000/api/auth/callback/google
 ```
 
-Start the app:
+Add the production equivalent to the Google OAuth client:
 
-```bash
-npm run dev
+```text
+https://<production-domain>/api/auth/callback/google
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Set `NEXTAUTH_URL` to the public origin in production.
 
-## Business and data flow
+### MongoDB
 
-- **Enquiries:** `/api/contact` saves each form submission—including phone number and submission time—to `contact_enquiries`, then sends an EmailJS notification. If notification delivery fails, the saved enquiry is retained. Add `{{phone}}` to the EmailJS template to include the number in the email.
-- **Google sign-in:** user profile details are upserted into the `users` collection. Sessions use signed JWT cookies.
-- **Course payments:** `/course` requires Google sign-in. Basic (₹5,000) and Advanced (₹20,000) purchases are one-time payments with lifetime access. The server creates fixed-amount Razorpay orders, confirms the order signature and captured payment with Razorpay, and stores course access in MongoDB's `course_payments` collection. The signed `payment.captured` webhook is a second confirmation path.
-- **Chat assistant:** requests use the server-side OpenAI API with business facts and `siteConfig` provided in the chat API prompt. Chat transcripts and rate-limit data are not stored in MongoDB. The API requires a same-origin request, caps request size and message history, and applies in-memory per-process visitor and IP limits (5/minute and 40/day per visitor; 20/minute and 100/day per IP). These limits are not shared across server instances. Ensure your hosting proxy sets a trustworthy client IP in `x-real-ip` or `x-forwarded-for`; also configure OpenAI spend limits and alerts.
-- **Account links:** point directly to Angel One; account-link clicks are not tracked or stored.
-- **Latest Short:** loaded from the configured channel's public YouTube feed and cached for 15 minutes; no YouTube API key is needed.
+Use a least-privilege database user and an Atlas URI appropriate for the deployment
+network. For serverless hosting, configure MongoDB IP/network access for the platform's
+outbound network and avoid broad public allowlists where private networking is available.
+The application caches one MongoDB client per warm runtime.
 
-The site informs visitors that contact details and enquiries are stored, and that Google profile details are stored when they sign in. Do not send financial credentials or account passwords through the contact form.
+### Razorpay
 
-Example contact request:
+Configure the webhook endpoint:
 
-```bash
-curl -X POST http://localhost:3000/api/contact \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Test User","email":"test@example.com","phone":"+91 98765 43210","message":"I want to open a demat account"}'
+```text
+https://<production-domain>/api/course/webhook
 ```
 
-## Scripts
+Subscribe to `payment.captured` and set `RAZORPAY_WEBHOOK_SECRET` to the signing secret
+generated for that endpoint.
+
+## Data and integrations
+
+| Collection / integration | Behavior |
+| --- | --- |
+| `contact_enquiries` | Stores validated contact submissions, including phone and submission time |
+| `users` | Upserts Google profile details; persistence failure does not block sign-in |
+| `course_payments` | Records pending, paid, and expired Razorpay course orders |
+| `account_open_clicks` | Records account-opening link activity |
+| EmailJS | Sends contact notifications; failed delivery does not delete the saved enquiry |
+| OpenAI | Generates chat responses from server-side business context; transcripts are not stored |
+| YouTube | Loads the configured channel feed; no API key is required |
+
+The chat API limits requests in memory per process. Limits are not shared across
+serverless instances or nodes. Configure provider spend limits and alerts for OpenAI,
+and configure rate protection at the hosting or proxy layer for production traffic.
+
+## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run lint` | Check code with ESLint |
-| `npm run build` | Create a production build |
-| `npm run start` | Run the production build |
+| `npm run dev` | Start the Next.js development server |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Create the production build |
+| `npm run start` | Serve the production build |
 
-## Customize
+## Deployment
 
-- Business details, contact links, social channels, account-opening URL, and video settings: `src/data/siteConfig.ts`
-- Homepage content and conversion flow: `src/app/page.tsx`
-- Chatbot greeting and suggested questions: `src/components/Chatbot.tsx`; business facts: `src/app/api/chat/route.ts`
-- SEO metadata and structured data: `src/app/layout.tsx` and `src/app/page.tsx`
-- Contact, chat, and authentication APIs: `src/app/api/`
-- Course plans, payment verification, and course access: `src/lib/course-plans.ts`, `src/app/api/course/`, and `src/app/course/page.tsx`
+1. Configure all required environment variables in the hosting provider.
+2. Set `NEXTAUTH_URL` to the canonical HTTPS origin.
+3. Register the production Google OAuth callback.
+4. Configure MongoDB network access for the deployment.
+5. Configure and activate the Razorpay webhook.
+6. Run `npm run lint && npm run build`.
+7. Deploy and verify authentication, enquiry delivery, chat, payments, and account links.
 
-## Deploy
+No checkout or authentication secrets should be bundled into client code. Payment access
+is determined by server-side signed session and MongoDB course-payment records.
 
-Deploy to any platform that supports Next.js. Add the environment variables above to the hosting provider, set `NEXTAUTH_URL` to the production origin, and add the production callback URI to Google Cloud Console:
+## Project layout
 
-```text
-https://your-production-domain/api/auth/callback/google
-```
-
-Before launch, run `npm run build` and verify contact submission, EmailJS delivery, Google sign-in, the assistant, and account-opening links. The current production URL used in site metadata is [gupta-investment-zone.vercel.app](https://gupta-investment-zone.vercel.app/).
+| Path | Responsibility |
+| --- | --- |
+| `src/app/` | Pages, layouts, metadata, and API routes |
+| `src/components/` | Shared UI and interactive components |
+| `src/data/siteConfig.ts` | Business contacts, social links, videos, and account URL |
+| `src/lib/auth.ts` | Authentication configuration |
+| `src/lib/mongodb.ts` | MongoDB connection management |
+| `src/lib/course-plans.ts` | Course offerings and fixed prices |
+| `src/lib/course-payments.ts` | Course payment persistence |
+| `src/lib/razorpay.ts` | Razorpay order and verification helpers |
+| `src/app/api/course/` | Checkout, verification, and webhook routes |
 
