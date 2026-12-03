@@ -23,6 +23,7 @@ import SignatureVideo from "@/components/SignatureVideo";
 import OfficeMap from "@/components/OfficeMap";
 import ContactForm from "@/components/ContactForm";
 import LatestYoutubeShort from "@/components/LatestYoutubeShort";
+import Reveal from "@/components/Reveal";
 import { accountOpeningHref, siteConfig, socialLinks } from "@/data/siteConfig";
 
 const socialIcons: Record<string, LucideIcon> = {
@@ -130,7 +131,7 @@ const organizationJsonLd = {
       url: "https://gupta-investment-zone.vercel.app/",
       logo: "https://gupta-investment-zone.vercel.app/logo.png",
       description:
-        "Jamshedpur-based authorized Angel One partner offering online demat account guidance and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
+        "Trusted by 1,000+ active users, Gupta Investment Zone is a Jamshedpur-based authorized Angel One partner offering online demat account guidance and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
       telephone: siteConfig.contactNumber,
       email: siteConfig.officialGmail,
       address: {
@@ -154,71 +155,142 @@ const organizationJsonLd = {
   ],
 };
 
+const sectionWrap =
+  "mx-auto w-[min(1120px,calc(100%_-_64px))] max-[640px]:w-[min(calc(100%_-_40px),460px)]";
+const sectionKicker =
+  "flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[.14em] text-muted";
+const sectionKickerNumber = "text-[9px] text-[#788f70]";
+const largeHeading =
+  "m-0 text-[clamp(34px,4vw,48px)] font-medium leading-[1.1] tracking-[-.055em]";
+const primaryButton =
+  "inline-flex items-center justify-center gap-[15px] rounded-[4px] bg-[#c1d5ac] px-[18px] py-[14px] text-xs font-[650] text-[#14251b] shadow-[0_7px_20px_rgba(0,0,0,.1)] transition-[transform,box-shadow,background] duration-300 hover:-translate-y-[3px] hover:shadow-[0_13px_28px_rgba(0,0,0,.2)]";
+const heroPrimaryButton = `${primaryButton} rounded-full px-[21px]`;
+const underlinedLink =
+  "group inline-flex w-fit items-center gap-[9px] border-b border-[#94a68d] pb-[7px] text-xs font-semibold text-ink";
+
 export default function Home() {
   return (
-    <main className="home-page">
+    <main className="overflow-x-clip bg-paper text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <section id="home" className="hero-section">
-        <div className="hero-grid-pattern" aria-hidden="true" />
-        <div className="hero-content">
-          <div className="hero-copy">
-            <div className="hero-eyebrow">
-              <span className="status-dot" />
+      <section
+        id="home"
+        className="relative isolate min-h-[calc(100svh-77px)] scroll-mt-[100px] overflow-hidden bg-[#192f27] text-[#f4f3e9] max-[800px]:min-h-0"
+      >
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_82%_45%,rgba(119,158,109,0.18),transparent_38%)]"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(225,236,218,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(225,236,218,.12)_1px,transparent_1px)] bg-[size:58px_58px] opacity-[.14] [mask-image:linear-gradient(90deg,transparent_1%,#000_65%)]"
+          aria-hidden="true"
+        />
+        <div
+          className={`${sectionWrap} mx-auto grid min-h-[calc(100svh-117px)] grid-cols-2 items-center gap-12 pt-[82px] pb-[68px] max-[800px]:min-h-0 max-[800px]:grid-cols-1 max-[800px]:gap-2 max-[800px]:pt-[61px] max-[800px]:pb-[67px]`}
+        >
+          <Reveal className="relative z-[1]" delay={0.05}>
+            <div className="flex w-fit items-center gap-2.5 rounded-full border border-[rgba(216,233,207,.22)] bg-white/[.035] px-[13px] py-2.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#d6e0d1]">
+              <span className="size-[7px] shrink-0 rounded-full bg-[#b7d69e] shadow-[0_0_0_4px_rgba(183,214,158,.13)]" />
               Jamshedpur-based · Online guidance wherever you are
             </div>
-            <h1>
-              <span className="hero-brand-name">Gupta Investment Zone</span>
+            <h1 className="home-hero-title mt-[29px] mb-[18px] text-[clamp(48px,5.2vw,70px)] font-medium leading-[.99] tracking-[-.075em] max-[800px]:text-[clamp(47px,8vw,65px)] max-[640px]:mt-6 max-[640px]:text-[clamp(36px,11vw,56px)]">
+              <span className="mb-[13px] block text-[11px] font-bold not-italic leading-[1.4] tracking-[.16em] text-[#d6e0d1] uppercase">
+                Gupta Investment Zone
+              </span>
               Open a demat
               <br />
-              <span>account with clarity.</span>
+              <span className="font-normal text-[#b4cf9f] italic tracking-[-.07em]">
+                account with clarity.
+              </span>
             </h1>
-            <p className="hero-description">
+            <p className="home-hero-description max-w-[430px] text-[15px] leading-[1.8] text-[rgba(242,242,229,.7)] max-[640px]:max-w-[380px] max-[640px]:text-[13px]">
               Based in Jamshedpur, we help people online understand Angel One
               account opening, trading tools, and investor education. Account
               availability depends on Angel One&apos;s eligibility requirements
               and service areas.
             </p>
-            <div className="hero-actions">
-              <a href={accountOpeningHref} className="button-primary">
+            <div className="home-hero-actions mt-[30px] flex flex-wrap items-center gap-[25px] max-[640px]:mt-[23px] max-[640px]:gap-[18px]">
+              <a href={accountOpeningHref} className={heroPrimaryButton}>
                 Open a demat account <ArrowUpRight size={17} />
               </a>
-              <Link href="/#community" className="button-text">
-                Follow market updates <ArrowRight size={16} />
+              <Link
+                href="/#community"
+                className="group inline-flex items-center gap-[9px] text-xs font-semibold text-[#e9eee2]"
+              >
+                Follow market updates{" "}
+                <ArrowRight
+                  size={16}
+                  className="transition-transform group-hover:translate-x-1"
+                />
               </Link>
             </div>
-            <div className="hero-proof">
-              <span className="proof-mark"><ShieldCheck size={16} /></span>
+            <div className="home-hero-trust mt-[42px] flex flex-wrap items-center gap-[13px] text-[10px] text-[rgba(241,241,229,.62)] max-[640px]:mt-7">
+              <span className="grid size-[34px] shrink-0 place-items-center rounded-full border border-[rgba(216,233,207,.25)] bg-white/[.07] text-[#c3d6af]">
+                <ShieldCheck size={16} />
+              </span>
               <div>
-                <strong>Authorized Angel One partner.</strong>
-                <span>Online guidance wherever you are.</span>
+                <strong className="mb-1 block text-[11px] font-semibold text-[#f0f3e8]">
+                  Authorized Angel One partner.
+                </strong>
+                <span className="block">Online guidance wherever you are.</span>
+              </div>
+              <span
+                className="mx-1 h-[30px] w-px bg-[rgba(216,233,207,.22)] max-[800px]:hidden"
+                aria-hidden="true"
+              />
+              <div className="max-[640px]:pl-[47px]">
+                <strong className="mb-1 block text-[15px] font-semibold tracking-[-.03em] text-[#c6dfaf]">
+                  1,000+
+                </strong>
+                <span className="block text-[rgba(241,241,229,.68)]">
+                  active, trusted users
+                </span>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="hero-art" aria-label="Illustration of a rising investment chart">
-            <div className="art-glow" />
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="chart-card">
-              <div className="chart-card-top">
+          <Reveal
+            className="relative grid min-h-[430px] place-items-center [perspective:1000px] max-[800px]:min-h-[380px] max-[640px]:min-h-[325px]"
+            aria-label="Illustration of a rising investment chart"
+            fade
+            delay={0.18}
+          >
+            <div className="absolute size-[360px] rounded-full bg-[radial-gradient(circle,rgba(135,174,123,.2),transparent_68%)] blur-[7px] max-[640px]:size-[270px]" />
+            <div className="absolute size-[390px] rounded-full border border-[rgba(215,234,205,.14)] [transform:rotateX(68deg)_rotateZ(-20deg)] max-[640px]:size-[300px]" />
+            <div className="absolute size-[320px] rounded-full border border-[rgba(215,234,205,.1)] [transform:rotateX(68deg)_rotateZ(35deg)] max-[640px]:size-[245px]" />
+            <div className="relative z-[1] w-full max-w-[410px] animate-card-float rounded-xl border border-[rgba(244,246,232,.24)] bg-[linear-gradient(145deg,rgba(246,248,237,.15),rgba(235,239,226,.055))] p-[23px] pt-[23px] pb-[17px] shadow-[18px_30px_60px_rgba(0,0,0,.22),inset_0_1px_0_rgba(255,255,255,.14)] backdrop-blur-2xl [transform:rotateY(-9deg)_rotateX(4deg)] [transition:transform_.5s_cubic-bezier(.2,.8,.2,1),box-shadow_.5s_ease] hover:shadow-[24px_40px_70px_rgba(0,0,0,.3),inset_0_1px_0_rgba(255,255,255,.18)] hover:[transform:rotateY(0deg)_rotateX(0deg)_translateY(-8px)] motion-reduce:animate-none max-[640px]:w-[88%] max-[640px]:p-[19px] max-[640px]:pb-[15px]">
+              <div className="flex items-center justify-between">
                 <div>
-                  <span className="chart-label">YOUR NEXT CHAPTER</span>
-                  <strong>Starts with a step</strong>
+                  <span className="mb-[7px] block text-[8px] tracking-[.11em] text-[rgba(236,241,226,.55)]">
+                    YOUR NEXT CHAPTER
+                  </span>
+                  <strong className="block text-[13px] font-semibold">
+                    Starts with a step
+                  </strong>
                 </div>
-                <span className="chart-icon"><TrendingUp size={19} /></span>
+                <span className="grid size-[37px] place-items-center rounded-[9px] border border-[rgba(223,239,212,.2)] bg-[rgba(200,221,175,.1)] text-[#c7dda9]">
+                  <TrendingUp size={19} />
+                </span>
               </div>
-              <div className="chart-graph">
-                <div className="chart-y-labels" aria-hidden="true">
+              <div className="relative my-[18px] mb-3 h-[170px] overflow-hidden border-b border-[rgba(236,241,226,.12)] bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_41px,rgba(236,241,226,.09)_42px,transparent_43px)] pl-11 max-[640px]:h-[138px]">
+                <div
+                  className="absolute inset-[6px_auto_10px_0] flex flex-col justify-between text-[7px] tracking-[.11em] text-[rgba(236,241,226,.55)]"
+                  aria-hidden="true"
+                >
                   <span>GROW</span>
                   <span>LEARN</span>
                   <span>BEGIN</span>
                 </div>
-                <svg viewBox="0 0 360 150" role="img" aria-label="An illustrative upward trend line">
+                <svg
+                  className="h-full w-full overflow-visible"
+                  viewBox="0 0 360 150"
+                  role="img"
+                  aria-label="An illustrative upward trend line"
+                >
                   <defs>
                     <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
                       <stop offset="0%" stopColor="#9bca9a" stopOpacity=".4" />
@@ -239,42 +311,77 @@ export default function Home() {
                   <circle cx="306" cy="48" r="5" fill="#d2edc7" />
                 </svg>
               </div>
-              <div className="chart-card-bottom">
-                <span><span className="live-dot" /> YOUR PACE. YOUR PLAN.</span>
+              <div className="flex items-center justify-between text-[8px] tracking-[.08em] text-[rgba(236,241,226,.55)]">
+                <span className="flex items-center gap-2">
+                  <span className="size-[6px] shrink-0 rounded-full bg-[#b7d69e] shadow-[0_0_0_4px_rgba(183,214,158,.13)]" />
+                  YOUR PACE. YOUR PLAN.
+                </span>
                 <ArrowUpRight size={17} />
               </div>
             </div>
-            <div className="floating-note note-top">
-              <span className="note-icon"><Sparkles size={16} /></span>
-              <span><strong>Start where you are</strong><small>Every investor begins somewhere</small></span>
+            <div className="absolute top-8 right-[-14px] z-[2] flex items-center gap-2.5 rounded-lg border border-[rgba(246,246,235,.2)] bg-[rgba(37,61,48,.86)] py-3 px-3.5 pl-[11px] text-[#f2f1e8] shadow-[0_14px_32px_rgba(0,0,0,.17)] backdrop-blur-xl [transform:rotate(2deg)] transition-transform duration-300 hover:-translate-y-[5px] hover:rotate-0 max-[800px]:right-[-8px] max-[640px]:top-[14px] max-[640px]:right-[-3px] max-[640px]:p-[9px]">
+              <span className="grid size-8 place-items-center rounded-[9px] border border-[rgba(223,239,212,.2)] bg-[rgba(200,221,175,.1)] text-[#c7dda9]">
+                <Sparkles size={16} />
+              </span>
+              <span>
+                <strong className="block text-[10px] font-semibold">
+                  Start where you are
+                </strong>
+                <small className="mt-1 block text-[8px] text-[rgba(242,241,232,.62)]">
+                  Every investor begins somewhere
+                </small>
+              </span>
             </div>
-            <div className="floating-note note-bottom">
-              <span className="note-icon"><ShieldCheck size={17} /></span>
-              <span><strong>Guidance that feels human</strong><small>Real support, whenever you need it</small></span>
+            <div className="absolute bottom-[47px] left-[-14px] z-[2] flex items-center gap-2.5 rounded-lg border border-[rgba(246,246,235,.2)] bg-[rgba(37,61,48,.86)] py-3 px-3.5 pl-[11px] text-[#f2f1e8] shadow-[0_14px_32px_rgba(0,0,0,.17)] backdrop-blur-xl [transform:rotate(-2deg)] transition-transform duration-300 hover:-translate-y-[5px] hover:rotate-0 max-[800px]:left-[-8px] max-[640px]:bottom-[30px] max-[640px]:left-[-3px] max-[640px]:p-[9px]">
+              <span className="grid size-8 place-items-center rounded-[9px] border border-[rgba(223,239,212,.2)] bg-[rgba(200,221,175,.1)] text-[#c7dda9]">
+                <ShieldCheck size={17} />
+              </span>
+              <span>
+                <strong className="block text-[10px] font-semibold">
+                  Guidance that feels human
+                </strong>
+                <small className="mt-1 block text-[8px] text-[rgba(242,241,232,.62)]">
+                  Real support, whenever you need it
+                </small>
+              </span>
             </div>
-            <span className="art-caption">THINK LONG TERM <ArrowDownRight size={14} /></span>
-          </div>
+            <span className="absolute right-[6px] bottom-[5px] flex items-center gap-2 text-[8px] tracking-[.11em] text-[rgba(236,241,226,.55)] max-[640px]:right-1 max-[640px]:bottom-[-2px]">
+              THINK LONG TERM <ArrowDownRight size={14} />
+            </span>
+          </Reveal>
         </div>
-        <div className="hero-bottom">
+        <div
+          className={`${sectionWrap} absolute right-0 bottom-0 left-0 mx-auto flex justify-between border-t border-[rgba(232,241,222,.16)] py-[15px] text-[8px] tracking-[.13em] text-[rgba(232,241,222,.47)] max-[640px]:text-[7px]`}
+        >
           <span>INVESTING, MADE MORE HUMAN</span>
           <span>01 — A BETTER BEGINNING</span>
         </div>
       </section>
 
       {socialLinks.length > 0 && (
-        <section id="community" className="community-section section-wrap">
-          <div className="community-heading">
-            <div className="section-kicker"><span>FOLLOW</span> STAY IN THE LOOP</div>
-            <h2>Follow Gupta Investment Zone.<br /><em>Stay market-aware.</em></h2>
-            <p>
+        <section
+          id="community"
+          className={`${sectionWrap} grid grid-cols-[.8fr_1.2fr] gap-[70px] pt-[30px] pb-[105px] max-[640px]:grid-cols-1 max-[640px]:gap-7 max-[640px]:pt-0 max-[640px]:pb-[75px]`}
+        >
+          <div>
+            <div className={sectionKicker}>
+              <span className={sectionKickerNumber}>FOLLOW</span> STAY IN THE
+              LOOP
+            </div>
+            <h2 className="mt-[22px] mb-[15px] text-[clamp(32px,3.8vw,44px)] font-medium leading-[1.12] tracking-[-.055em] max-[640px]:text-[37px]">
+              Follow Gupta Investment Zone.
+              <br />
+              <em className="font-normal text-[#71856b]">Stay market-aware.</em>
+            </h2>
+            <p className="mb-5 max-w-[360px] text-xs leading-[1.8] text-muted">
               Follow our channels for daily market updates and educational
               trading content.
               {socialLinks.some(({ label }) => label === "Telegram") &&
                 " Join Telegram for timely market signals and updates."}
             </p>
           </div>
-          <div className="community-content">
-            <div className="community-links">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(190px,.75fr)] items-start gap-[18px] max-[640px]:grid-cols-1 max-[640px]:gap-7">
+            <div className="grid content-start gap-[9px]">
               {socialLinks.map(({ label, href }) => {
                 const Icon = socialIcons[label] ?? ArrowUpRight;
 
@@ -284,18 +391,31 @@ export default function Home() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="community-link"
+                    className="flex items-center gap-[14px] rounded-lg border border-line bg-[color-mix(in_srgb,var(--paper)_86%,white)] px-4 py-[14px] transition-[transform,border-color,box-shadow] duration-300 hover:translate-x-1 hover:border-[rgba(57,116,81,.4)] hover:shadow-[0_9px_22px_rgba(24,53,42,.07)]"
                   >
-                    <span className="community-icon"><Icon size={18} /></span>
-                    <span>
-                      <strong>{label === "YouTube" ? "Subscribe on YouTube" : label === "Telegram" ? "Join Telegram" : `Follow on ${label}`}</strong>
-                      <small>{socialDescriptions[label]}</small>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#e5ecdf] text-[#315d40]">
+                      <Icon size={18} />
                     </span>
-                    <ArrowUpRight size={17} className="community-arrow" />
+                    <span>
+                      <strong className="block text-[11px]">
+                        {label === "YouTube"
+                          ? "Subscribe on YouTube"
+                          : label === "Telegram"
+                            ? "Join Telegram"
+                            : `Follow on ${label}`}
+                      </strong>
+                      <small className="mt-1 block text-[9px] text-muted">
+                        {socialDescriptions[label]}
+                      </small>
+                    </span>
+                    <ArrowUpRight
+                      size={17}
+                      className="ml-auto shrink-0 text-[#71856b]"
+                    />
                   </a>
                 );
               })}
-              <p className="community-disclaimer">
+              <p className="mt-2 mb-0 text-[9px] leading-[1.6] text-muted">
                 Market content is for information and education only, not a
                 guarantee of returns or personalized investment advice.
               </p>
@@ -305,182 +425,299 @@ export default function Home() {
         </section>
       )}
 
-      <section aria-labelledby="learning-heading" className="section-wrap py-16 sm:py-20">
-        <div className="section-kicker"><span>LEARN</span> STOCK MARKET & TRADING BASICS</div>
-        <h2 id="learning-heading" className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          Start with the basics. Make informed decisions.
+      <section
+        aria-labelledby="learning-heading"
+        className={`${sectionWrap} py-16 sm:py-20`}
+      >
+        <div className={sectionKicker}>
+          <span className={sectionKickerNumber}>COURSES</span> MARKET EDUCATION
+        </div>
+        <h2
+          id="learning-heading"
+          className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl"
+        >
+          A more considered way to learn.
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-foreground/65 sm:text-base">
-          Explore clear, beginner-friendly explanations of India&apos;s stock
-          market, demat accounts, trading orders, and the risks involved.
-          Educational information only—not investment advice.
+          Explore structured market-education programs, with lifetime access
+          and secure enrolment for signed-in members.
         </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="mt-8">
           <Link
-            href="/learn/stock-market-basics"
-            className="rounded-2xl border border-foreground/10 p-6 transition-colors hover:border-primary/40"
+            href="/course"
+            className="group flex max-w-2xl items-center justify-between gap-6 rounded-2xl border border-foreground/10 bg-white/70 p-6 transition-colors hover:border-primary/40"
           >
-            <h3 className="text-lg font-semibold">Stock market basics</h3>
-            <p className="mt-2 text-sm leading-6 text-foreground/65">
-              Learn what shares, exchanges, indices, and demat accounts are,
-              and how a trade moves from an order to settlement.
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-              Read the beginner&apos;s guide <ArrowRight size={15} />
+            <span>
+              <span className="block text-lg font-semibold">
+                Gupta Investment Zone Course Studio
+              </span>
+              <span className="mt-2 block text-sm leading-6 text-foreground/65">
+                Compare the Basic and Advanced programs and explore member
+                access.
+              </span>
             </span>
-          </Link>
-          <Link
-            href="/learn/trading-basics"
-            className="rounded-2xl border border-foreground/10 p-6 transition-colors hover:border-primary/40"
-          >
-            <h3 className="text-lg font-semibold">Trading basics</h3>
-            <p className="mt-2 text-sm leading-6 text-foreground/65">
-              Understand common order types, delivery and intraday trading,
-              costs, and why risk controls matter.
-            </p>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-              Explore trading concepts <ArrowRight size={15} />
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+              Explore courses <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
             </span>
           </Link>
         </div>
       </section>
 
-      <section className="featured-video-section">
-        <div className="featured-video-grid section-wrap">
-          <div className="featured-video-copy">
-            <div className="section-kicker"><span>01</span> OUR ANGEL ONE PARTNERSHIP</div>
-            <h2>Meet your platform.<br /><em>Know your support.</em></h2>
-            <p>
-              A quick introduction to Angel One&apos;s investing platform and the
-              account-opening guidance available through Gupta Investment Zone.
+      <section className="border-b border-line bg-[#f0f3eb] py-[75px] max-[640px]:py-[57px]">
+        <div
+          className={`${sectionWrap} grid grid-cols-[.8fr_1.2fr] items-center gap-[65px] max-[640px]:grid-cols-1 max-[640px]:gap-7`}
+        >
+          <div>
+            <div className={sectionKicker}>
+              <span className={sectionKickerNumber}>01</span> OUR ANGEL ONE
+              PARTNERSHIP
+            </div>
+            <h2 className="mt-[22px] mb-[15px] text-[clamp(32px,3.8vw,44px)] font-medium leading-[1.12] tracking-[-.055em] max-[640px]:text-[37px]">
+              Meet your platform.
+              <br />
+              <em className="font-normal text-[#71856b]">Know your support.</em>
+            </h2>
+            <p className="mb-5 text-xs leading-[1.8] text-muted">
+              A quick introduction to Angel One&apos;s investing platform and
+              the account-opening guidance available through Gupta Investment
+              Zone.
             </p>
-            <Link href="/#about" className="underlined-link">
+            <Link href="/#about" className={underlinedLink}>
               How we can help <ArrowRight size={16} />
             </Link>
           </div>
-          <figure className="featured-video-frame">
+          <figure className="m-0 w-full overflow-hidden rounded-xl border border-[rgba(25,45,34,.15)] bg-[#183a2b] shadow-[0_22px_55px_rgba(24,53,42,.16)] [transform:perspective(1000px)_rotateY(-3deg)] [transition:transform_.35s_ease,box-shadow_.35s_ease] hover:shadow-[0_28px_65px_rgba(24,53,42,.2)] hover:[transform:perspective(1000px)_rotateY(0deg)_translateY(-4px)] has-[.signature-video-instagram]:mx-auto has-[.signature-video-instagram]:w-[min(100%,370px)] has-[.signature-video-instagram]:rounded-[15px] has-[.signature-video-instagram]:bg-white has-[.signature-video-instagram]:p-2 has-[.youtube-video-viewport.is-portrait]:mx-auto has-[.youtube-video-viewport.is-portrait]:w-[min(100%,370px)] has-[.youtube-video-viewport.is-portrait]:rounded-[15px] has-[.youtube-video-viewport.is-portrait]:bg-white has-[.youtube-video-viewport.is-portrait]:p-2 has-[.signature-video-portrait]:mx-auto has-[.signature-video-portrait]:w-[min(100%,370px)] has-[.signature-video-portrait]:rounded-[15px] has-[.signature-video-portrait]:bg-white has-[.signature-video-portrait]:p-2 max-[640px]:[transform:none]">
             <SignatureVideo source={siteConfig.signatureVideo} />
-            <figcaption className="featured-video-caption">
+            <figcaption className="bg-white px-[15px] py-3 text-[10px] leading-[1.5] text-[#56665a]">
               Gupta Investment Zone — Angel One partner introduction
             </figcaption>
           </figure>
         </div>
       </section>
 
-      <section id="services" className="intro-section section-wrap">
-        <div className="section-kicker"><span>02</span> DEMAT ACCOUNTS, TRADING & SUPPORT</div>
-        <div className="intro-grid">
-          <h2>Stock market tools.<br /><span>Clear guidance to begin.</span></h2>
-          <div className="intro-copy">
-            <p>
+      <section
+        id="services"
+        className={`${sectionWrap} scroll-mt-[100px] pt-[110px] pb-[115px] max-[640px]:pt-[73px] max-[640px]:pb-[76px]`}
+      >
+        <div className={sectionKicker}>
+          <span className={sectionKickerNumber}>02</span> DEMAT ACCOUNTS,
+          TRADING & SUPPORT
+        </div>
+        <div className="my-[29px] mb-[60px] grid grid-cols-[1.25fr_.75fr] items-end gap-[60px] max-[640px]:my-[23px] max-[640px]:mb-[33px] max-[640px]:grid-cols-1 max-[640px]:gap-[17px]">
+          <h2 className={`${largeHeading} max-[640px]:text-[38px]`}>
+            Stock market tools.
+            <br />
+            <span className="text-[#71856b] italic">
+              Clear guidance to begin.
+            </span>
+          </h2>
+          <div>
+            <p className="mb-5 text-[13px] leading-[1.85] text-muted">
               Explore demat account opening, Angel One trading tools, current
               charges, and general investor education in one place.
             </p>
-            <a href={accountOpeningHref} className="underlined-link">
+            <a href={accountOpeningHref} className={underlinedLink}>
               Start your account application <ArrowRight size={16} />
             </a>
           </div>
         </div>
-        <div className="benefit-grid">
+        <Reveal
+          className="grid grid-cols-4 gap-[15px] max-[800px]:grid-cols-2 max-[640px]:grid-cols-1 max-[640px]:gap-[11px]"
+          as="section"
+          aria-label="Our services"
+        >
           {benefits.map(({ icon: Icon, number, title, description }) => (
-            <article className="benefit-card" key={number}>
-              <div className="benefit-card-top">
-                <span className="benefit-icon"><Icon size={20} /></span>
-                <span className="card-number">{number}</span>
+            <article
+              className="group relative min-h-[220px] rounded-[7px] border border-line bg-[color-mix(in_srgb,var(--paper)_86%,white)] p-[22px] [transform-style:preserve-3d] transition-[transform,box-shadow,border-color] duration-[350ms] hover:z-[1] hover:border-[rgba(94,128,86,.44)] hover:shadow-[0_22px_40px_rgba(19,38,25,.1)] hover:[transform:perspective(800px)_rotateX(3deg)_rotateY(-3deg)_translateY(-6px)] max-[640px]:min-h-[190px]"
+              key={number}
+            >
+              <div className="flex items-start justify-between">
+                <span className="grid size-[39px] place-items-center rounded-[10px] bg-[#e8eddf] text-[#52714f]">
+                  <Icon size={20} />
+                </span>
+                <span className="text-[9px] text-muted">{number}</span>
               </div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <ArrowUpRight className="card-arrow" size={18} />
+              <h3 className="mt-[23px] mb-2 text-[15px] font-[650] max-[640px]:mt-[15px]">
+                {title}
+              </h3>
+              <p className="m-0 max-w-[280px] text-[11px] leading-[1.75] text-muted">
+                {description}
+              </p>
+              <ArrowUpRight
+                className="absolute right-5 bottom-5 text-[#71856b] transition-transform group-hover:translate-x-[3px] group-hover:-translate-y-[3px]"
+                size={18}
+              />
             </article>
           ))}
-        </div>
+        </Reveal>
       </section>
 
       {siteConfig.liveTradingReel && (
-        <section id="market-trading-video" className="live-reel-section section-wrap">
-          <div className="live-reel-copy">
-            <div className="section-kicker"><span>WATCH</span> ON THE PLATFORM</div>
-            <h2>A closer look<br /><em>at trading.</em></h2>
-            <p>
-              Watch a short walkthrough of trading on the Angel One platform.
-              It plays muted while in view; use the player controls for sound.
+        <section
+          id="market-trading-video"
+          className={`${sectionWrap} grid scroll-mt-[100px] grid-cols-[.8fr_1.2fr] items-center gap-[65px] pt-5 pb-[105px] max-[640px]:grid-cols-1 max-[640px]:gap-7 max-[640px]:pt-0 max-[640px]:pb-[75px]`}
+        >
+          <div>
+            <div className={sectionKicker}>
+              <span className={sectionKickerNumber}>WATCH</span> ON THE PLATFORM
+            </div>
+            <h2 className="mt-[22px] mb-[15px] text-[clamp(32px,3.8vw,44px)] font-medium leading-[1.12] tracking-[-.055em] max-[640px]:text-[37px]">
+              A closer look
+              <br />
+              <em className="font-normal text-[#71856b]">at trading.</em>
+            </h2>
+            <p className="m-0 max-w-[380px] text-xs leading-[1.8] text-muted">
+              Watch a short walkthrough of trading on the Angel One platform. It
+              plays muted while in view; use the player controls for sound.
               Features and availability are set by Angel One.
             </p>
           </div>
-          <figure className="featured-video-frame">
+          <figure className="m-0 w-full overflow-hidden rounded-xl border border-[rgba(25,45,34,.15)] bg-[#183a2b] shadow-[0_22px_55px_rgba(24,53,42,.16)] [transform:perspective(1000px)_rotateY(-3deg)] [transition:transform_.35s_ease,box-shadow_.35s_ease] hover:shadow-[0_28px_65px_rgba(24,53,42,.2)] hover:[transform:perspective(1000px)_rotateY(0deg)_translateY(-4px)] has-[.signature-video-instagram]:mx-auto has-[.signature-video-instagram]:w-[min(100%,370px)] has-[.signature-video-instagram]:rounded-[15px] has-[.signature-video-instagram]:bg-white has-[.signature-video-instagram]:p-2 has-[.youtube-video-viewport.is-portrait]:mx-auto has-[.youtube-video-viewport.is-portrait]:w-[min(100%,370px)] has-[.youtube-video-viewport.is-portrait]:rounded-[15px] has-[.youtube-video-viewport.is-portrait]:bg-white has-[.youtube-video-viewport.is-portrait]:p-2 has-[.signature-video-portrait]:mx-auto has-[.signature-video-portrait]:w-[min(100%,370px)] has-[.signature-video-portrait]:rounded-[15px] has-[.signature-video-portrait]:bg-white has-[.signature-video-portrait]:p-2 max-[640px]:[transform:none]">
             <SignatureVideo
               source={siteConfig.liveTradingReel}
               title="Angel One trading walkthrough"
               portrait
             />
-            <figcaption className="featured-video-caption">
+            <figcaption className="bg-white px-[15px] py-3 text-[10px] leading-[1.5] text-[#56665a]">
               Trading platform walkthrough · muted autoplay when in view
             </figcaption>
           </figure>
         </section>
       )}
 
-      <section id="how-it-works" className="steps-section">
-        <div className="steps-inner section-wrap">
-          <div className="steps-copy">
-            <div className="section-kicker"><span>03</span> YOUR FIRST THREE STEPS</div>
-            <h2>Getting started<br />should feel <em>simple.</em></h2>
-            <p>We&apos;ll help you through the process, one clear step at a time.</p>
-            <a href={accountOpeningHref} className="button-primary">
+      <section
+        id="how-it-works"
+        className="scroll-mt-[100px] bg-[#263d30] text-[#f1f0e5]"
+      >
+        <div
+          className={`${sectionWrap} grid grid-cols-[.9fr_1.1fr] gap-[95px] py-[95px] max-[800px]:gap-[45px] max-[640px]:grid-cols-1 max-[640px]:gap-[37px] max-[640px]:py-[72px]`}
+        >
+          <div>
+            <div className={`${sectionKicker} text-[rgba(231,239,222,.55)]`}>
+              <span className="text-[#b5ce9e]">03</span> YOUR FIRST THREE STEPS
+            </div>
+            <h2
+              className={`${largeHeading} mt-[25px] text-[clamp(37px,4vw,50px)] max-[640px]:text-[38px]`}
+            >
+              Getting started
+              <br />
+              should feel{" "}
+              <em className="font-normal text-[#b8d0a6]">simple.</em>
+            </h2>
+            <p className="mt-[17px] mb-[25px] max-w-[330px] text-xs leading-[1.8] text-[rgba(241,240,229,.64)]">
+              We&apos;ll help you through the process, one clear step at a time.
+            </p>
+            <a href={accountOpeningHref} className={primaryButton}>
               Let&apos;s get started <ArrowUpRight size={17} />
             </a>
           </div>
-          <div className="steps-list">
+          <div className="self-center border-t border-[rgba(230,239,223,.2)]">
             {steps.map((step, index) => (
-              <div className="step-row" key={step}>
-                <span className="step-count">0{index + 1}</span>
-                <span className="step-text">{step}</span>
-                <span className="step-check"><Check size={16} /></span>
+              <div
+                className="grid min-h-[71px] grid-cols-[42px_1fr_30px] items-center border-b border-[rgba(230,239,223,.2)] max-[640px]:min-h-16"
+                key={step}
+              >
+                <span className="text-[9px] text-[#b9d1a5]">0{index + 1}</span>
+                <span className="text-[13px]">{step}</span>
+                <span className="grid size-[23px] place-items-center rounded-full border border-[rgba(218,236,205,.27)] text-[#bfd8aa]">
+                  <Check size={16} />
+                </span>
               </div>
             ))}
-            <div className="steps-footnote">
-              <span className="live-dot" />
+            <div className="mt-[22px] flex items-center gap-2.5 text-[10px] text-[rgba(241,240,229,.56)]">
+              <span className="size-[7px] shrink-0 rounded-full bg-[#b7d69e] shadow-[0_0_0_4px_rgba(183,214,158,.13)]" />
               A friendly person is here if you need a hand.
             </div>
           </div>
         </div>
       </section>
 
-      <section id="about" className="trust-section section-wrap">
-        <div className="trust-heading">
+      <section
+        id="about"
+        className={`${sectionWrap} scroll-mt-[100px] pt-[100px] pb-[95px] max-[640px]:pt-[72px] max-[640px]:pb-[75px]`}
+      >
+        <Reveal
+          className="mb-[34px] grid grid-cols-[1fr_.8fr] items-end gap-[50px] max-[640px]:mb-[26px] max-[640px]:grid-cols-1 max-[640px]:gap-4"
+          delay={0.05}
+        >
           <div>
-            <div className="section-kicker"><span>04</span> ABOUT GUPTA INVESTMENT ZONE</div>
-            <h2>Online guidance.<br /><em>Clearer first steps.</em></h2>
+            <div className={sectionKicker}>
+              <span className={sectionKickerNumber}>04</span> ABOUT GUPTA
+              INVESTMENT ZONE
+            </div>
+            <h2 className={`${largeHeading} mt-5 max-[640px]:text-[37px]`}>
+              Online guidance.
+              <br />
+              <em className="font-normal text-[#71856b]">
+                Clearer first steps.
+              </em>
+            </h2>
           </div>
-          <p>
+          <p className="mb-[5px] max-w-[400px] text-xs leading-[1.8] text-muted">
             Based in Dimna, Mango, Jamshedpur, Gupta Investment Zone is an
-            authorized Angel One partner offering online guidance to people
-            wherever they are. Account opening is subject to Angel One&apos;s
-            eligibility requirements and service areas.
+            authorized Angel One partner trusted by 1,000+ active users. We
+            offer online guidance wherever you are. Account opening is subject
+            to Angel One&apos;s eligibility requirements and service areas.
           </p>
-        </div>
-        <div className="trust-grid">
+        </Reveal>
+        <Reveal
+          className="grid grid-cols-3 gap-[15px] max-[640px]:grid-cols-1 max-[640px]:gap-[11px]"
+          as="section"
+          aria-label="Our principles"
+          delay={0.12}
+        >
           {principles.map(({ icon: Icon, title, description }, index) => (
-            <article className="trust-card" key={title}>
-              <div className="trust-card-top">
-                <span className="benefit-icon"><Icon size={19} /></span>
-                <span className="card-number">0{index + 1}</span>
+            <article
+              className="min-h-[190px] rounded-[7px] border border-line bg-[color-mix(in_srgb,var(--paper)_86%,white)] p-[22px] transition-[transform,box-shadow] duration-300 hover:-translate-y-[5px] hover:shadow-[0_16px_34px_rgba(19,38,25,.09)]"
+              key={title}
+            >
+              <div className="flex items-start justify-between">
+                <span className="grid size-[39px] place-items-center rounded-[10px] bg-[#e8eddf] text-[#52714f]">
+                  <Icon size={19} />
+                </span>
+                <span className="text-[9px] text-muted">0{index + 1}</span>
               </div>
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3 className="mt-[22px] mb-2 text-sm font-[650]">{title}</h3>
+              <p className="m-0 max-w-[280px] text-[11px] leading-[1.75] text-muted">
+                {description}
+              </p>
             </article>
           ))}
-        </div>
+        </Reveal>
       </section>
 
-      <section id="questions" className="faq-section section-wrap">
-        <div className="section-kicker"><span>FAQ</span> DEMAT ACCOUNTS & STOCK MARKET TRADING</div>
-        <h2>Questions before you get started?</h2>
-        <div className="faq-list">
+      <section
+        id="questions"
+        className={`${sectionWrap} scroll-mt-[100px] pt-[10px] pb-[90px] max-[640px]:pb-[70px]`}
+      >
+        <div className={sectionKicker}>
+          <span className={sectionKickerNumber}>FAQ</span> DEMAT ACCOUNTS &
+          STOCK MARKET TRADING
+        </div>
+        <h2 className="mt-[18px] mb-[25px] text-[clamp(30px,4vw,42px)] font-medium tracking-[-.05em]">
+          Questions before you get started?
+        </h2>
+        <div className="border-t border-line">
           {faqs.map(({ question, answer }) => (
-            <details className="faq-item" key={question}>
-              <summary>{question}</summary>
-              <p>{answer}</p>
+            <details className="group border-b border-line" key={question}>
+              <summary className="relative cursor-pointer list-none py-5 pr-[42px] text-[13px] font-[650] [&::-webkit-details-marker]:hidden">
+                {question}
+                <span
+                  className="absolute top-1/2 right-[5px] -translate-y-1/2 text-xl font-normal text-[#52714f] group-open:hidden"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+                <span
+                  className="absolute top-1/2 right-[5px] hidden -translate-y-1/2 text-xl font-normal text-[#52714f] group-open:inline"
+                  aria-hidden="true"
+                >
+                  −
+                </span>
+              </summary>
+              <p className="mb-5 -mt-1 max-w-[760px] text-xs leading-[1.8] text-muted">
+                {answer}
+              </p>
             </details>
           ))}
         </div>
@@ -488,52 +725,92 @@ export default function Home() {
 
       <OfficeMap />
 
-      <section id="contact" className="contact-section section-wrap">
-        <div className="contact-section-copy">
-          <div className="section-kicker"><span>CONTACT</span> TALK TO OUR TEAM</div>
-          <h2>Have a question about opening an account?</h2>
-          <p>
+      <section
+        id="contact"
+        className={`${sectionWrap} grid scroll-mt-[100px] grid-cols-[.9fr_1.1fr] items-start gap-[70px] pt-[10px] pb-[100px] max-[800px]:grid-cols-1 max-[800px]:gap-8 max-[640px]:pb-[70px]`}
+      >
+        <div>
+          <div className={sectionKicker}>
+            <span className={sectionKickerNumber}>CONTACT</span> TALK TO OUR
+            TEAM
+          </div>
+          <h2 className="mt-[21px] mb-[14px] text-[clamp(32px,4vw,46px)] font-medium leading-[1.12] tracking-[-.05em]">
+            Have a question about opening an account?
+          </h2>
+          <p className="max-w-[410px] text-xs leading-[1.8] text-muted">
             Call, email, or send us a message. We can help you understand the
             application process and where to find Angel One&apos;s platform
             information.
           </p>
-          <div className="contact-method-list">
+          <div className="mt-[25px] grid gap-3">
             {siteConfig.contactNumber && (
-              <a href={`tel:${siteConfig.contactNumber.replace(/[^\d+]/g, "")}`}>
+              <a
+                className="flex w-fit items-center gap-[11px] text-xs text-[#365b42] transition-[color,transform] hover:translate-x-[3px] hover:text-[#183a2b]"
+                href={`tel:${siteConfig.contactNumber.replace(/[^\d+]/g, "")}`}
+              >
                 <Phone size={17} /> {siteConfig.contactNumber}
               </a>
             )}
             {siteConfig.officialGmail && (
-              <a href={`mailto:${siteConfig.officialGmail}`}>
+              <a
+                className="flex w-fit items-center gap-[11px] text-xs text-[#365b42] transition-[color,transform] hover:translate-x-[3px] hover:text-[#183a2b]"
+                href={`mailto:${siteConfig.officialGmail}`}
+              >
                 <Mail size={17} /> {siteConfig.officialGmail}
               </a>
             )}
             {siteConfig.googleMapLink && (
-              <a href="#location">
+              <a
+                className="flex w-fit items-center gap-[11px] text-xs text-[#365b42] transition-[color,transform] hover:translate-x-[3px] hover:text-[#183a2b]"
+                href="#location"
+              >
                 <MapPin size={17} /> Visit us in Dimna, Mango, Jamshedpur
               </a>
             )}
           </div>
         </div>
-        <div className="contact-form-card">
-          <h3>Send us a message</h3>
-          <p>Share your question and we&apos;ll point you toward the right next step.</p>
+        <div className="rounded-xl border border-line bg-[color-mix(in_srgb,var(--paper)_82%,white)] p-7 shadow-[0_18px_45px_rgba(24,53,42,.08)] max-[640px]:p-[21px]">
+          <h3 className="m-0 text-[21px] font-medium">Send us a message</h3>
+          <p className="mt-2 mb-6 text-xs leading-[1.8] text-muted">
+            Share your question and we&apos;ll point you toward the right next
+            step.
+          </p>
           <ContactForm contactEmail={siteConfig.officialGmail} />
         </div>
       </section>
 
-      <section className="closing-section">
-        <div className="closing-orb closing-orb-one" aria-hidden="true" />
-        <div className="closing-orb closing-orb-two" aria-hidden="true" />
-        <div className="closing-content">
-          <div className="section-kicker"><span>05</span> THE NEXT MOVE IS YOURS</div>
-          <h2>Your future has<br />a first step.</h2>
-          <p>Start a conversation. We&apos;ll help you take it from there.</p>
-          <a href={accountOpeningHref} className="button-light">
+      <section className="relative grid min-h-[385px] place-items-center overflow-hidden bg-[#192f27] px-8 py-[70px] text-center text-[#f2f1e6] max-[640px]:min-h-[355px] max-[640px]:px-5 max-[640px]:py-[68px]">
+        <div
+          className="absolute top-[-235px] left-[-80px] size-[350px] rounded-full border border-[rgba(225,239,217,.1)] shadow-[0_0_0_42px_rgba(225,239,217,.025),0_0_0_84px_rgba(225,239,217,.02)]"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute right-[-50px] bottom-[-240px] size-[350px] rounded-full border border-[rgba(225,239,217,.1)] shadow-[0_0_0_42px_rgba(225,239,217,.025),0_0_0_84px_rgba(225,239,217,.02)]"
+          aria-hidden="true"
+        />
+        <div className="relative z-[1]">
+          <div
+            className={`${sectionKicker} justify-center text-[rgba(231,239,222,.55)]`}
+          >
+            <span className="text-[#b5ce9e]">05</span> THE NEXT MOVE IS YOURS
+          </div>
+          <h2 className="mt-5 text-[clamp(40px,5vw,57px)] font-medium leading-[1.1] tracking-[-.055em] max-[640px]:text-[44px]">
+            Your future has
+            <br />a first step.
+          </h2>
+          <p className="mt-[13px] mb-[23px] text-xs text-[rgba(241,240,229,.64)]">
+            Start a conversation. We&apos;ll help you take it from there.
+          </p>
+          <a
+            href={accountOpeningHref}
+            className={`${primaryButton} bg-[#c4d7b1] text-[#192f27]`}
+          >
             Open a demat account <ArrowUpRight size={17} />
           </a>
         </div>
-        <span className="closing-caption">A MORE CONFIDENT START BEGINS HERE</span>
+        <span className="absolute right-8 bottom-5 text-[8px] tracking-[.13em] text-[rgba(232,241,222,.43)] max-[640px]:right-3 max-[640px]:bottom-[14px] max-[640px]:text-[7px]">
+          A MORE CONFIDENT START BEGINS HERE
+        </span>
       </section>
     </main>
   );

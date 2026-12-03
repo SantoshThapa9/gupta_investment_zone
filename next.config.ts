@@ -12,6 +12,7 @@ const nextConfig = (phase: string): NextConfig => ({
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/services", destination: "/#services", permanent: true },
       { source: "/contact", destination: "/#contact", permanent: true },
+      { source: "/learn/:path*", destination: "/course", permanent: true },
     ];
   },
 });

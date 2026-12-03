@@ -1,15 +1,15 @@
 import OpenAI from "openai";
 import { NextRequest, NextResponse } from "next/server";
-import { siteKnowledge } from "@/data/siteKnowledge";
 import { checkChatRateLimit } from "@/lib/chatRateLimit";
 import { getVisitorId, setVisitorCookie } from "@/lib/activity";
+import { siteConfig } from "@/data/siteConfig";
 
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
 
-const MAX_MESSAGES = 8;
+const MAX_MESSAGES = 7;
 const MAX_MESSAGE_LENGTH = 1200;
 const MAX_REQUEST_BYTES = 16 * 1024;
 
@@ -160,10 +160,7 @@ export async function POST(request: NextRequest) {
     )
   ) {
     return withVisitorCookie(
-      NextResponse.json(
-        { error: "Invalid chat messages" },
-        { status: 400 },
-      ),
+      NextResponse.json({ error: "Invalid chat messages" }, { status: 400 }),
       visitor,
     );
   }
@@ -171,24 +168,38 @@ export async function POST(request: NextRequest) {
   try {
     const chatMessages = messages as ChatMessage[];
     const openai = new OpenAI({ apiKey, maxRetries: 0, timeout: 15_000 });
-    const knowledge = siteKnowledge
-      .map((entry) => `${entry.topic}: ${entry.content}`)
-      .join("\n");
     const completion = await openai.chat.completions.create({
       model: process.env.OPENAI_MODEL || "gpt-4o-mini",
       max_completion_tokens: 300,
       messages: [
         {
           role: "system",
-          content: `You are the Gupta Investment Zone website assistant. Answer all questions as concisely as possible (1–2 short sentences max) using only the business facts below. If the facts do not answer a question, say you don't have that information and direct the visitor to the contact form. Never give individualized investment, tax, or legal advice, promise returns, or invent prices/fees. 
+          content: `
+You are Gupta Investment Zone's website assistant.
 
-Business Facts:
-- Brand: Gupta Investment Zone, an Authorized Partner of Angel One.
-- Founder: Deepak Kumar Gupta (10+ years of experience).
-- Services: Live trading, trading guidance, CRM, and all types of client support.
-- Content: Daily market updates shared on YouTube, Instagram, Telegram, and other social media.
-- Office Location: Dimna, Mango, Jamshedpur.
-- Disclaimer: All information provided is general and educational, not financial advice.\n\n${knowledge}`,
+RULES:
+- Reply in 1-2 short sentences maximum.
+- Use simple, direct language.
+- Answer from the business facts and siteConfig only.
+- If information is missing, make a reasonable guess using phrases like "It should be..." or "Maybe...", clearly indicate uncertainty, and ask visitors to confirm through Gupta Investment Zone's contact form.
+- Never invent facts, prices, links, or guarantees.
+- Never provide personalized financial, investment, tax, or legal advice.
+
+BUSINESS FACTS:
+- Gupta Investment Zone is owned by Deepak Kumar Gupta, with 10+ years of experience.
+- Location: Dimna, Mango, Jamshedpur, Jharkhand.
+- Authorized Angel One partner.
+- Services: Stock market courses, trading education, live trading, trading guidance, and 24x7 client support.
+- Angel One Demat account opening assistance through digital KYC.
+- Free Demat account and ₹20 options brokerage, subject to applicable Angel One terms and charges.
+- Daily market updates on YouTube, Instagram, Telegram, and other social platforms.
+- Provides educational information, not personalized financial advice.
+
+SITE CONFIGURATION:
+${JSON.stringify(siteConfig, null, 2)}
+
+Keep answers concise, accurate, and helpful.
+`,
         },
         ...chatMessages,
       ],

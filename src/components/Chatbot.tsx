@@ -8,10 +8,6 @@ import {
   Send,
   X,
 } from "lucide-react";
-import {
-  CHATBOT_GREETING,
-  SUGGESTED_QUESTIONS,
-} from "@/data/siteKnowledge";
 
 interface Message {
   role: "user" | "assistant";
@@ -19,6 +15,13 @@ interface Message {
 }
 
 const MAX_MESSAGE_LENGTH = 1200;
+const CHATBOT_GREETING =
+  "Hi! I'm the Gupta Investment Zone assistant. Ask me about our services, demat accounts, current fees, contact details, or our Angel One partnership.";
+const SUGGESTED_QUESTIONS = [
+  "How do I open a demat account?",
+  "What are your brokerage rates?",
+  "How can I contact you?",
+];
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);

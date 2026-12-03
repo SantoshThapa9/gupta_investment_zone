@@ -5,8 +5,7 @@ import { siteConfig, socialLinks } from "@/data/siteConfig";
 const quickLinks = [
   { href: "/#home", label: "Home" },
   { href: "/#services", label: "Demat & trading" },
-  { href: "/learn/stock-market-basics", label: "Stock market basics" },
-  { href: "/learn/trading-basics", label: "Trading basics" },
+  { href: "/course", label: "Courses" },
   { href: "/#community", label: "Follow us" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
@@ -104,8 +103,8 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-5 py-5 text-xs text-foreground/50 sm:flex-row sm:px-8">
           <span>© {new Date().getFullYear()} Gupta Investment Zone</span>
           <span>
-            Enquiries and Google sign-ins are stored in MongoDB. Investing
-            involves risk.
+            Course payments, enquiries, and Google sign-ins are stored in
+            MongoDB. Investing involves risk.
           </span>
           <a
             href="https://santosh-gamma.vercel.app/"

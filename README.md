@@ -35,14 +35,19 @@ EMAILJS_PUBLIC_KEY=your_public_key
 EMAILJS_PRIVATE_KEY=your_private_key
 
 MONGODB_URI=your_mongodb_connection_string
+MONGODB_DB=gupta_investment_zone
 OPENAI_API_KEY=your_openai_api_key
 GOOGLE_CLIENT_ID=your_google_oauth_client_id
 GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret
 NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=your_random_auth_secret
+
+RAZORPAY_KEY_ID=rzp_test_replace_with_your_key_id
+RAZORPAY_KEY_SECRET=replace_with_your_key_secret
+RAZORPAY_WEBHOOK_SECRET=replace_with_your_webhook_secret
 ```
 
-`MONGODB_DB` is optional (defaults to `gupta_investment_zone`). `OPENAI_MODEL` is optional (defaults to `gpt-4o-mini`). Keep secrets server-side; never expose them as `NEXT_PUBLIC_*` variables. Restart the dev server after changing environment variables.
+An example environment file is available in [`.env.example`](./.env.example). Replace the sample Razorpay values with keys from your Razorpay dashboard. Configure a webhook to `https://your-domain/api/course/webhook` and subscribe to the `payment.captured` event; use its webhook secret for `RAZORPAY_WEBHOOK_SECRET`. `MONGODB_DB` is optional (defaults to `gupta_investment_zone`), and `OPENAI_MODEL` is optional (defaults to `gpt-4o-mini`). Keep secrets server-side; never expose them as `NEXT_PUBLIC_*` variables. Restart the dev server after changing environment variables.
 
 In Google Cloud Console, allow this redirect URI for local development:
 
@@ -62,7 +67,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 - **Enquiries:** `/api/contact` saves each form submission—including phone number and submission time—to `contact_enquiries`, then sends an EmailJS notification. If notification delivery fails, the saved enquiry is retained. Add `{{phone}}` to the EmailJS template to include the number in the email.
 - **Google sign-in:** user profile details are upserted into the `users` collection. Sessions use signed JWT cookies.
-- **Chat assistant:** requests use the server-side OpenAI API and `src/data/siteKnowledge.ts`. Chat transcripts are not stored in MongoDB. The API requires a same-origin request, caps request size and message history, and uses MongoDB-backed per-visitor and per-IP limits (5/minute and 40/day per visitor; 20/minute and 100/day per IP). These limits fail closed if MongoDB is unavailable. Ensure your hosting proxy sets a trustworthy client IP in `x-real-ip` or `x-forwarded-for`; also configure OpenAI spend limits and alerts.
+- **Course payments:** `/course` requires Google sign-in. Basic (₹5,000) and Advanced (₹20,000) purchases are one-time payments with lifetime access. The server creates fixed-amount Razorpay orders, confirms the order signature and captured payment with Razorpay, and stores course access in MongoDB's `course_payments` collection. The signed `payment.captured` webhook is a second confirmation path.
+- **Chat assistant:** requests use the server-side OpenAI API with business facts and `siteConfig` provided in the chat API prompt. Chat transcripts and rate-limit data are not stored in MongoDB. The API requires a same-origin request, caps request size and message history, and applies in-memory per-process visitor and IP limits (5/minute and 40/day per visitor; 20/minute and 100/day per IP). These limits are not shared across server instances. Ensure your hosting proxy sets a trustworthy client IP in `x-real-ip` or `x-forwarded-for`; also configure OpenAI spend limits and alerts.
 - **Account links:** point directly to Angel One; account-link clicks are not tracked or stored.
 - **Latest Short:** loaded from the configured channel's public YouTube feed and cached for 15 minutes; no YouTube API key is needed.
 
@@ -89,9 +95,10 @@ curl -X POST http://localhost:3000/api/contact \
 
 - Business details, contact links, social channels, account-opening URL, and video settings: `src/data/siteConfig.ts`
 - Homepage content and conversion flow: `src/app/page.tsx`
-- Assistant knowledge: `src/data/siteKnowledge.ts`
+- Chatbot greeting and suggested questions: `src/components/Chatbot.tsx`; business facts: `src/app/api/chat/route.ts`
 - SEO metadata and structured data: `src/app/layout.tsx` and `src/app/page.tsx`
 - Contact, chat, and authentication APIs: `src/app/api/`
+- Course plans, payment verification, and course access: `src/lib/course-plans.ts`, `src/app/api/course/`, and `src/app/course/page.tsx`
 
 ## Deploy
 

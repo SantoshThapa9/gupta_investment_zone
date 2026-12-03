@@ -20,16 +20,17 @@ export const metadata: Metadata = {
   applicationName: "Gupta Investment Zone",
 
   title: {
-    default: "Gupta Investment Zone | Angel One Demat Account Guidance",
+    default: "Gupta Investment Zone | Trusted by 1,000+ Active Users",
     template: "%s | Gupta Investment Zone",
   },
 
   description:
-    "Based in Jamshedpur, Gupta Investment Zone offers online guidance for opening an Angel One demat account, understanding trading tools, and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
+    "Trusted by 1,000+ active users, Gupta Investment Zone is a Jamshedpur-based authorized Angel One partner offering online demat account guidance, trading tools information, and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
 
   keywords: [
     "Gupta Investment Zone",
     "Gupta Investment Zone Jamshedpur",
+    "trusted investment guidance 1000+ active users",
     "demat account Mango Jamshedpur",
     "demat account Jamshedpur",
     "Angel One demat account",
@@ -73,10 +74,9 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title:
-      "Gupta Investment Zone | Online Demat Account Guidance",
+    title: "Gupta Investment Zone | Trusted by 1,000+ Active Users",
     description:
-      "Jamshedpur-based online guidance on Angel One demat accounts, trading tools, and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
+      "Trusted by 1,000+ active users, Gupta Investment Zone provides online Angel One demat account guidance and investor education from Jamshedpur. Account availability depends on Angel One's eligibility requirements and service areas.",
     url: "https://gupta-investment-zone.vercel.app/",
     siteName: "Gupta Investment Zone",
     locale: "en_IN",
@@ -91,10 +91,9 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title:
-      "Gupta Investment Zone | Online Demat Account Guidance",
+    title: "Gupta Investment Zone | Trusted by 1,000+ Active Users",
     description:
-      "Jamshedpur-based online guidance on Angel One demat accounts, trading tools, and investor education. Account availability depends on Angel One's eligibility requirements and service areas.",
+      "Trusted by 1,000+ active users, Gupta Investment Zone provides online Angel One demat account guidance and investor education from Jamshedpur. Account availability depends on Angel One's eligibility requirements and service areas.",
     images: ["/darkLogo.png"],
   },
 
@@ -107,10 +106,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={inter.variable}
-    >
+    <html lang="en" className={inter.variable}>
       <body>
         <Providers>
           <Navigation accountOpeningHref={accountOpeningHref} />

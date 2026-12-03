@@ -1,4 +1,5 @@
-import type { NextAuthOptions } from "next-auth";
+import NextAuth from "next-auth";
+import type { NextAuthConfig } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import { saveGoogleUser } from "@/lib/users";
 
@@ -9,7 +10,7 @@ if (!clientId || !clientSecret) {
   throw new Error("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are required");
 }
 
-export const authOptions: NextAuthOptions = {
+const authOptions: NextAuthConfig = {
   providers: [GoogleProvider({ clientId, clientSecret })],
   secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
   session: { strategy: "jwt" },
@@ -35,3 +36,8 @@ export const authOptions: NextAuthOptions = {
     },
   },
 };
+
+export const {
+  handlers: { GET, POST },
+  auth,
+} = NextAuth(authOptions);

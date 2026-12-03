@@ -1,7 +1,10 @@
 import { MongoClient } from "mongodb";
 
 const globalForMongo = globalThis as typeof globalThis & {
-  mongoClientPromise?: Promise<MongoClient>;
+  mongoClientConnection?: {
+    client: MongoClient;
+    promise: Promise<MongoClient>;
+  };
 };
 
 export function getMongoClient(): Promise<MongoClient> {
@@ -10,11 +13,29 @@ export function getMongoClient(): Promise<MongoClient> {
     throw new Error("MONGODB_URI is not configured");
   }
 
-  if (!globalForMongo.mongoClientPromise) {
-    globalForMongo.mongoClientPromise = Promise.resolve(new MongoClient(uri));
+  const cachedConnection = globalForMongo.mongoClientConnection;
+  if (cachedConnection) {
+    return cachedConnection.promise;
   }
 
-  return globalForMongo.mongoClientPromise;
+  const client = new MongoClient(uri);
+  client.on("topologyClosed", () => {
+    if (globalForMongo.mongoClientConnection?.client === client) {
+      globalForMongo.mongoClientConnection = undefined;
+    }
+  });
+
+  const connection = {
+    client,
+    promise: client.connect().catch((error: unknown) => {
+      if (globalForMongo.mongoClientConnection?.client === client) {
+        globalForMongo.mongoClientConnection = undefined;
+      }
+      throw error;
+    }),
+  };
+  globalForMongo.mongoClientConnection = connection;
+  return connection.promise;
 }
 
 export async function getDatabase() {

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import {
   getContactEnquiries,
   getVisitorId,
@@ -54,7 +53,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const session = await getServerSession(authOptions);
+    const session = await auth();
     const visitor = getVisitorId(request);
     const enquiries = await getContactEnquiries();
     const insertedEnquiry = await enquiries.insertOne({

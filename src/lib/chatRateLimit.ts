@@ -1,12 +1,9 @@
 import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
-import type { Collection } from "mongodb";
-import { getDatabase } from "@/lib/mongodb";
 
 interface RateLimitEntry {
-  _id: string;
   count: number;
-  expiresAt: Date;
+  expiresAt: number;
 }
 
 interface RateLimitRule {
@@ -23,7 +20,8 @@ const RATE_LIMIT_RULES: RateLimitRule[] = [
 ];
 
 const globalForChatRateLimit = globalThis as typeof globalThis & {
-  chatRateLimitIndexPromise?: Promise<string>;
+  chatRateLimitEntries?: Map<string, RateLimitEntry>;
+  chatRateLimitLastCleanupAt?: number;
 };
 
 function getClientIp(request: NextRequest): string {
@@ -35,24 +33,18 @@ function getClientIp(request: NextRequest): string {
   return forwardedIp || "unknown";
 }
 
-async function getRateLimitEntries(): Promise<Collection<RateLimitEntry>> {
-  const database = await getDatabase();
-  const collection = database.collection<RateLimitEntry>("chat_rate_limits");
-  if (!globalForChatRateLimit.chatRateLimitIndexPromise) {
-    globalForChatRateLimit.chatRateLimitIndexPromise = collection.createIndex(
-      { expiresAt: 1 },
-      { expireAfterSeconds: 0 },
-    );
+function getRateLimitEntries(): Map<string, RateLimitEntry> {
+  if (!globalForChatRateLimit.chatRateLimitEntries) {
+    globalForChatRateLimit.chatRateLimitEntries = new Map();
   }
-  await globalForChatRateLimit.chatRateLimitIndexPromise;
-  return collection;
+  return globalForChatRateLimit.chatRateLimitEntries;
 }
 
-export async function checkChatRateLimit(
+export function checkChatRateLimit(
   request: NextRequest,
   visitorId: string,
-): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-  const collection = await getRateLimitEntries();
+): { allowed: boolean; retryAfterSeconds: number } {
+  const entries = getRateLimitEntries();
   const identities = {
     visitor: visitorId,
     ip: getClientIp(request),
@@ -60,24 +52,27 @@ export async function checkChatRateLimit(
   const now = Date.now();
   let retryAfterSeconds = 0;
 
+  if (now - (globalForChatRateLimit.chatRateLimitLastCleanupAt || 0) >= 60_000) {
+    for (const [key, entry] of entries) {
+      if (entry.expiresAt <= now) entries.delete(key);
+    }
+    globalForChatRateLimit.chatRateLimitLastCleanupAt = now;
+  }
+
   for (const rule of RATE_LIMIT_RULES) {
     const bucket = Math.floor(now / rule.windowMs);
     const key = createHash("sha256")
       .update(`${rule.scope}:${identities[rule.scope]}:${bucket}`)
       .digest("hex");
 
-    const entry = await collection.findOneAndUpdate(
-      { _id: key },
-      {
-        $inc: { count: 1 },
-        $setOnInsert: {
-          expiresAt: new Date((bucket + 2) * rule.windowMs),
-        },
-      },
-      { upsert: true, returnDocument: "after" },
-    );
+    const entry = entries.get(key) || {
+      count: 0,
+      expiresAt: (bucket + 2) * rule.windowMs,
+    };
+    entry.count += 1;
+    entries.set(key, entry);
 
-    if (!entry || entry.count > rule.limit) {
+    if (entry.count > rule.limit) {
       retryAfterSeconds = Math.max(
         retryAfterSeconds,
         Math.ceil(((bucket + 1) * rule.windowMs - now) / 1000),

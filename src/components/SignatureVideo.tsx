@@ -146,8 +146,9 @@ export default function SignatureVideo({
 
   if (instagramEmbedUrl) {
     return (
-      <div className="signature-video-instagram">
+      <div className="signature-video-instagram aspect-[9/16] w-full overflow-hidden rounded-[9px] bg-[#111]">
         <iframe
+          className="block h-full w-full border-0"
           src={instagramEmbedUrl}
           title="Gupta Investment Zone on Instagram"
           loading="lazy"
@@ -163,12 +164,16 @@ export default function SignatureVideo({
     return (
       <div
         ref={youtubeViewportRef}
-        className={`youtube-video-viewport${portrait ? " is-portrait" : ""}`}
+        className={`youtube-video-viewport relative w-full overflow-hidden bg-[#101713] ${
+          portrait
+            ? "is-portrait mx-auto aspect-[9/16] w-[min(100%,370px)] rounded-[9px]"
+            : "aspect-video"
+        }`}
       >
         {youtubeEmbedSrc ? (
           <iframe
             ref={youtubePlayerRef}
-            className="youtube-video-embed"
+            className="block h-full w-full border-0"
             src={youtubeEmbedSrc}
             title={title}
             loading="eager"
@@ -178,8 +183,8 @@ export default function SignatureVideo({
             allowFullScreen
           />
         ) : (
-          <div className="youtube-video-poster">
-            <span className="youtube-video-play-icon">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-[14px] text-center text-[11px] text-[rgba(243,245,236,.72)]">
+            <span className="grid size-[54px] place-items-center rounded-full border border-white/30 bg-white/[.08] text-[#d3e2c5]">
               <Play size={22} fill="currentColor" />
             </span>
             <span>Video plays when it enters your screen</span>
@@ -192,7 +197,11 @@ export default function SignatureVideo({
   if (source && isSafeVideoSource(source)) {
     return (
       <video
-        className={`bg-black object-contain${portrait ? " signature-video-portrait" : " aspect-video w-full"}`}
+        className={`bg-black object-contain ${
+          portrait
+            ? "signature-video-portrait mx-auto h-auto w-[min(100%,370px)] aspect-[9/16]"
+            : "aspect-video w-full"
+        }`}
         controls
         playsInline
         preload="metadata"
