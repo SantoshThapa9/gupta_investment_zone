@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getCoursePaymentsCollection } from "@/lib/course-payments";
+import { getCoursePath } from "@/lib/course-plans";
 import {
   fetchRazorpayPayment,
   getRazorpayCredentials,
@@ -74,7 +75,10 @@ export async function POST(request: NextRequest) {
       paymentRecord.status === "paid" &&
       paymentRecord.paymentId === razorpay_payment_id
     ) {
-      return NextResponse.json({ success: true });
+      return NextResponse.json({
+        success: true,
+        redirectUrl: getCoursePath(paymentRecord.planId),
+      });
     }
     if (paymentRecord.status !== "pending") {
       return NextResponse.json({ error: "This checkout has expired" }, { status: 409 });
@@ -136,7 +140,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({
+      success: true,
+      redirectUrl: getCoursePath(paymentRecord.planId),
+    });
   } catch (error) {
     console.error("Course payment verification failed", error);
     return NextResponse.json(

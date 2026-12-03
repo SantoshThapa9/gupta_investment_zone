@@ -73,6 +73,10 @@ export const COURSE_PLANS = {
 
 export type CoursePlanId = keyof typeof COURSE_PLANS;
 
+export function getCoursePath(planId: CoursePlanId): string {
+  return planId === "advanced" ? "/course/advance" : "/course/basic";
+}
+
 export function getCoursePlan(planId: unknown) {
   if (
     typeof planId !== "string" ||

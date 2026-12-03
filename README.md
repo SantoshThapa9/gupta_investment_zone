@@ -107,7 +107,7 @@ The application caches one MongoDB client per warm runtime.
 Configure the webhook endpoint:
 
 ```text
-https://<production-domain>/api/course/webhook
+https://gupta-investment-zone.vercel.app/api/razorpay/webhook
 ```
 
 Subscribe to `payment.captured` and set `RAZORPAY_WEBHOOK_SECRET` to the signing secret

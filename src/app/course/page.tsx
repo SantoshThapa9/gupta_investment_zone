@@ -6,7 +6,7 @@ import {
   getCoursePaymentsCollection,
   type CoursePaymentDocument,
 } from "@/lib/course-payments";
-import { COURSE_PLANS } from "@/lib/course-plans";
+import { COURSE_PLANS, getCoursePath } from "@/lib/course-plans";
 import CoursePurchaseCards from "@/components/CoursePurchaseCards";
 
 export const dynamic = "force-dynamic";
@@ -117,6 +117,12 @@ function ActiveCourseAccess({ payment }: { payment: CoursePaymentDocument }) {
             Payment ID · {payment.paymentId}
           </div>
         </div>
+        <Link
+          href={getCoursePath(payment.planId)}
+          className="mt-6 inline-flex rounded-full bg-[#d2dfa9] px-5 py-3 text-sm font-semibold text-[#18352a] transition-colors hover:bg-[#e1ebc5]"
+        >
+          Open your course
+        </Link>
 
         <div className="mt-9 border-t border-white/15 pt-7">
           <h3 className="flex items-center gap-2 text-lg font-medium">
