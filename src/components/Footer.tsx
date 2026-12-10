@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import { siteConfig, socialLinks } from "@/data/siteConfig";
+import {
+  accountOpeningHref,
+  courseAppUrl,
+  siteConfig,
+  socialLinks,
+} from "@/data/siteConfig";
 
 const quickLinks = [
   { href: "/#home", label: "Home" },
+  { href: accountOpeningHref, label: "Open a demat account" },
   { href: "/#services", label: "Demat & trading" },
-  { href: "/course", label: "Courses" },
+  { href: courseAppUrl, label: "Courses" },
   { href: "/#community", label: "Follow us" },
   { href: "/#about", label: "About" },
   { href: "/#contact", label: "Contact" },
@@ -45,12 +51,21 @@ export default function Footer() {
           <ul className="mt-4 space-y-3">
             {quickLinks.map(({ href, label }) => (
               <li key={href}>
-                <Link
-                  href={href}
-                  className="text-sm text-foreground/60 transition-colors hover:text-primary"
-                >
-                  {label}
-                </Link>
+                {href === accountOpeningHref ? (
+                  <a
+                    href={href}
+                    className="text-sm text-foreground/60 transition-colors hover:text-primary"
+                  >
+                    {label}
+                  </a>
+                ) : (
+                  <Link
+                    href={href}
+                    className="text-sm text-foreground/60 transition-colors hover:text-primary"
+                  >
+                    {label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
@@ -103,8 +118,8 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-5 py-5 text-xs text-foreground/50 sm:flex-row sm:px-8">
           <span>© {new Date().getFullYear()} Gupta Investment Zone</span>
           <span>
-            Course payments, enquiries, and Google sign-ins are stored in
-            MongoDB. Investing involves risk.
+            Enquiries and account-opening activity are stored securely.
+            Investing involves risk.
           </span>
           <a
             href="https://santosh-gamma.vercel.app/"

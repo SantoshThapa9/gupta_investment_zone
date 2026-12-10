@@ -16,9 +16,10 @@ interface Message {
 
 const MAX_MESSAGE_LENGTH = 1200;
 const CHATBOT_GREETING =
-  "Hi! I'm the Gupta Investment Zone assistant. Ask me about our services, demat accounts, current fees, contact details, or our Angel One partnership.";
+  "Hi! I'm the Gupta Investment Zone assistant. Ask me about opening a demat account, our stock-market courses, current fees, contact details, or our Angel One partnership.";
 const SUGGESTED_QUESTIONS = [
   "How do I open a demat account?",
+  "What stock-market courses can I explore?",
   "What are your brokerage rates?",
   "How can I contact you?",
 ];

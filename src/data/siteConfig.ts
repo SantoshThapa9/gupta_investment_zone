@@ -1,3 +1,5 @@
+export const courseAppUrl = process.env.COURSE_URL || "http://localhost:3001";
+
 export const siteConfig: {
   instagramLink: string;
   facebookLink: string;

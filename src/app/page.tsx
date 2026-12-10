@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
+  BookOpen,
   Check,
   Facebook,
   Instagram,
@@ -24,7 +25,12 @@ import OfficeMap from "@/components/OfficeMap";
 import ContactForm from "@/components/ContactForm";
 import LatestYoutubeShort from "@/components/LatestYoutubeShort";
 import Reveal from "@/components/Reveal";
-import { accountOpeningHref, siteConfig, socialLinks } from "@/data/siteConfig";
+import {
+  accountOpeningHref,
+  courseAppUrl,
+  siteConfig,
+  socialLinks,
+} from "@/data/siteConfig";
 
 const socialIcons: Record<string, LucideIcon> = {
   Instagram,
@@ -201,10 +207,10 @@ export default function Home() {
               <span className="mb-[13px] block text-[11px] font-bold not-italic leading-[1.4] tracking-[.16em] text-[#d6e0d1] uppercase">
                 Gupta Investment Zone
               </span>
-              Open a demat
+              Open an account
               <br />
               <span className="font-normal text-[#b4cf9f] italic tracking-[-.07em]">
-                account with clarity.
+                learn with clarity.
               </span>
             </h1>
             <p className="home-hero-description max-w-[430px] text-[15px] leading-[1.8] text-[rgba(242,242,229,.7)] max-[640px]:max-w-[380px] max-[640px]:text-[13px]">
@@ -218,10 +224,10 @@ export default function Home() {
                 Open a demat account <ArrowUpRight size={17} />
               </a>
               <Link
-                href="/#community"
+                href={courseAppUrl}
                 className="group inline-flex items-center gap-[9px] text-xs font-semibold text-[#e9eee2]"
               >
-                Follow market updates{" "}
+                Explore courses{" "}
                 <ArrowRight
                   size={16}
                   className="transition-transform group-hover:translate-x-1"
@@ -358,6 +364,74 @@ export default function Home() {
         </div>
       </section>
 
+      <section
+        aria-labelledby="learning-heading"
+        className={`${sectionWrap} py-16 sm:py-20`}
+      >
+        <div className={sectionKicker}>
+          <span className={sectionKickerNumber}>GET STARTED</span> ACCOUNTS &
+          EDUCATION
+        </div>
+        <h2
+          id="learning-heading"
+          className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl"
+        >
+          Open an account. Build your knowledge.
+        </h2>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-foreground/65 sm:text-base">
+          Take the next step that suits you: start an Angel One account
+          application or explore structured stock-market education.
+        </p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <a
+            href={accountOpeningHref}
+            className="group flex items-center justify-between gap-6 rounded-2xl border border-primary/20 bg-[#183a2b] p-6 text-white transition-colors hover:border-primary/50 hover:bg-[#214735]"
+          >
+            <span>
+              <span className="flex items-center gap-2 text-lg font-semibold">
+                <TrendingUp size={19} /> Open a demat account
+              </span>
+              <span className="mt-2 block text-sm leading-6 text-white/70">
+                Start Angel One&apos;s application and follow the digital KYC
+                steps.
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-[#c4d7b1]">
+              Get started{" "}
+              <ArrowUpRight
+                size={16}
+                className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+              />
+            </span>
+          </a>
+          <Link
+            href={courseAppUrl}
+            className="group flex items-center justify-between gap-6 rounded-2xl border border-foreground/10 bg-white/70 p-6 transition-colors hover:border-primary/40"
+          >
+            <span>
+              <span className="flex items-center gap-2 text-lg font-semibold">
+                <BookOpen size={19} /> Learn with our courses
+              </span>
+              <span className="mt-2 block text-sm leading-6 text-foreground/65">
+                Compare the Basic and Advanced programs and explore member
+                access.
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+              Explore courses{" "}
+              <ArrowRight
+                size={15}
+                className="transition-transform group-hover:translate-x-1"
+              />
+            </span>
+          </Link>
+        </div>
+        <p className="mt-4 text-xs leading-6 text-foreground/55">
+          Account eligibility and terms are set by Angel One. Courses are for
+          education, not personalized investment advice.
+        </p>
+      </section>
+
       {socialLinks.length > 0 && (
         <section
           id="community"
@@ -424,44 +498,6 @@ export default function Home() {
           </div>
         </section>
       )}
-
-      <section
-        aria-labelledby="learning-heading"
-        className={`${sectionWrap} py-16 sm:py-20`}
-      >
-        <div className={sectionKicker}>
-          <span className={sectionKickerNumber}>COURSES</span> MARKET EDUCATION
-        </div>
-        <h2
-          id="learning-heading"
-          className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl"
-        >
-          A more considered way to learn.
-        </h2>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-foreground/65 sm:text-base">
-          Explore structured market-education programs, with lifetime access
-          and secure enrolment for signed-in members.
-        </p>
-        <div className="mt-8">
-          <Link
-            href="/course"
-            className="group flex max-w-2xl items-center justify-between gap-6 rounded-2xl border border-foreground/10 bg-white/70 p-6 transition-colors hover:border-primary/40"
-          >
-            <span>
-              <span className="block text-lg font-semibold">
-                Gupta Investment Zone Course Studio
-              </span>
-              <span className="mt-2 block text-sm leading-6 text-foreground/65">
-                Compare the Basic and Advanced programs and explore member
-                access.
-              </span>
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
-              Explore courses <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-            </span>
-          </Link>
-        </div>
-      </section>
 
       <section className="border-b border-line bg-[#f0f3eb] py-[75px] max-[640px]:py-[57px]">
         <div

@@ -1,7 +1,7 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "@/data/siteConfig";
 import {
-  getAccountOpenClicks,
+  insertAccountOpenClick,
   getVisitorId,
   setVisitorCookie,
 } from "@/lib/activity";
@@ -21,8 +21,7 @@ export async function GET(request: NextRequest) {
 
   after(async () => {
     try {
-      const clicks = await getAccountOpenClicks();
-      await clicks.insertOne({
+      await insertAccountOpenClick({
         visitorId: visitor.id,
         clickedAt: new Date(),
       });

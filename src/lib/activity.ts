@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { NextRequest, NextResponse } from "next/server";
-import type { Collection } from "mongodb";
-import { getDatabase } from "@/lib/mongodb";
+import { getSupabaseClient } from "@/lib/supabase";
 
-interface ActivityIdentity {
+export interface ContactEnquiry {
   visitorId: string;
   user?: {
     id: string;
@@ -11,14 +10,11 @@ interface ActivityIdentity {
     name?: string | null;
   };
   submittedAt: Date;
-}
-
-export interface ContactEnquiry extends ActivityIdentity {
   name: string;
   email: string;
   phone: string;
   message: string;
-  emailNotificationStatus: "pending" | "sent" | "failed";
+  emailNotificationStatus: "sent" | "failed";
 }
 
 export interface AccountOpenClick {
@@ -26,18 +22,42 @@ export interface AccountOpenClick {
   clickedAt: Date;
 }
 
-export async function getContactEnquiries(): Promise<
-  Collection<ContactEnquiry>
-> {
-  const database = await getDatabase();
-  return database.collection<ContactEnquiry>("contact_enquiries");
+export async function insertContactEnquiry(
+  enquiry: ContactEnquiry,
+): Promise<void> {
+  const { error } = await getSupabaseClient()
+    .from("contact_enquiries")
+    .insert({
+      visitor_id: enquiry.visitorId,
+      user_id: enquiry.user?.id ?? null,
+      user_email: enquiry.user?.email ?? null,
+      user_name: enquiry.user?.name ?? null,
+      submitted_at: enquiry.submittedAt.toISOString(),
+      name: enquiry.name,
+      email: enquiry.email,
+      phone: enquiry.phone,
+      message: enquiry.message,
+      email_notification_status: enquiry.emailNotificationStatus,
+    });
+
+  if (error) {
+    throw new Error(`Supabase contact enquiry insert failed: ${error.message}`);
+  }
 }
 
-export async function getAccountOpenClicks(): Promise<
-  Collection<AccountOpenClick>
-> {
-  const database = await getDatabase();
-  return database.collection<AccountOpenClick>("account_open_clicks");
+export async function insertAccountOpenClick(
+  click: AccountOpenClick,
+): Promise<void> {
+  const { error } = await getSupabaseClient()
+    .from("account_open_clicks")
+    .insert({
+      visitor_id: click.visitorId,
+      clicked_at: click.clickedAt.toISOString(),
+    });
+
+  if (error) {
+    throw new Error(`Supabase account-open click insert failed: ${error.message}`);
+  }
 }
 
 export function getVisitorId(request: NextRequest): {

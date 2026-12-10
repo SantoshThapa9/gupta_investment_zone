@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import {
-  getContactEnquiries,
+  insertContactEnquiry,
   getVisitorId,
   setVisitorCookie,
 } from "@/lib/activity";
@@ -55,8 +55,50 @@ export async function POST(request: NextRequest) {
 
     const session = await auth();
     const visitor = getVisitorId(request);
-    const enquiries = await getContactEnquiries();
-    const insertedEnquiry = await enquiries.insertOne({
+    const emailMessage = [
+      `Phone: ${trimmedPhone}`,
+      typeof message === "string" && message.trim() ? message.trim() : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    let emailSent = false;
+    try {
+      const emailResponse = await fetch(
+        "https://api.emailjs.com/api/v1.0/email/send",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            service_id: emailServiceId,
+            template_id: emailTemplateId,
+            user_id: emailPublicKey,
+            accessToken: emailPrivateKey,
+            template_params: {
+              name: name.trim(),
+              email: email.trim(),
+              phone: trimmedPhone,
+              message: emailMessage,
+              time: new Date().toLocaleString(),
+            },
+          }),
+        },
+      );
+      const emailResponseBody = await emailResponse.text();
+      emailSent = emailResponse.ok;
+
+      if (!emailResponse.ok) {
+        console.error(
+          `EmailJS rejected contact notification (${emailResponse.status}): ${emailResponseBody.slice(0, 500)}`,
+        );
+      }
+    } catch (error) {
+      console.error("EmailJS contact notification failed", error);
+    }
+
+    await insertContactEnquiry({
       visitorId: visitor.id,
       ...(session?.user?.id
         ? {
@@ -72,49 +114,10 @@ export async function POST(request: NextRequest) {
       email: email.trim(),
       phone: trimmedPhone,
       message: typeof message === "string" ? message : "",
-      emailNotificationStatus: "pending",
+      emailNotificationStatus: emailSent ? "sent" : "failed",
     });
 
-    const emailMessage = [
-      `Phone: ${trimmedPhone}`,
-      typeof message === "string" && message.trim() ? message.trim() : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-
-    const emailResponse = await fetch(
-      "https://api.emailjs.com/api/v1.0/email/send",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          service_id: emailServiceId,
-          template_id: emailTemplateId,
-          user_id: emailPublicKey,
-          accessToken: emailPrivateKey,
-          template_params: {
-            name: name.trim(),
-            email: email.trim(),
-            phone: trimmedPhone,
-            message: emailMessage,
-            time: new Date().toLocaleString(),
-          },
-        }),
-      },
-    );
-    const emailResponseBody = await emailResponse.text();
-    const emailNotificationStatus = emailResponse.ok ? "sent" : "failed";
-    await enquiries.updateOne(
-      { _id: insertedEnquiry.insertedId },
-      { $set: { emailNotificationStatus } },
-    );
-
-    if (!emailResponse.ok) {
-      console.error(
-        `EmailJS rejected contact notification (${emailResponse.status}): ${emailResponseBody.slice(0, 500)}`,
-      );
+    if (!emailSent) {
       const response = NextResponse.json({
         success: true,
         emailSent: false,

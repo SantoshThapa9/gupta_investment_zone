@@ -4,7 +4,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import Chatbot from "@/components/Chatbot";
 import { Inter } from "next/font/google";
-import { accountOpeningHref } from "@/data/siteConfig";
+import { accountOpeningHref, courseAppUrl } from "@/data/siteConfig";
 import { Providers } from "@/app/providers";
 
 const inter = Inter({
@@ -108,8 +108,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body>
-        <Providers>
-          <Navigation accountOpeningHref={accountOpeningHref} />
+        <Providers googleClientId={process.env.GOOGLE_CLIENT_ID ?? ""}>
+          <Navigation
+            accountOpeningHref={accountOpeningHref}
+            courseUrl={courseAppUrl}
+          />
           {children}
           <Footer />
           <Chatbot />

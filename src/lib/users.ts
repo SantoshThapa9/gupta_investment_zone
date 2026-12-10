@@ -1,34 +1,25 @@
-import { getDatabase } from "@/lib/mongodb";
-
-interface GoogleUserRecord {
-  _id: string;
-  googleId: string;
-  name: string | null;
-  email: string;
-  createdAt: Date;
-  lastSignInAt: Date;
-}
+import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 
 export async function saveGoogleUser(user: {
   googleId: string;
   name: string | null;
   email: string;
 }): Promise<void> {
-  const database = await getDatabase();
-  const users = database.collection<GoogleUserRecord>("users");
-  const signedInAt = new Date();
-
-  await users.updateOne(
-    { _id: user.googleId },
-    {
-      $set: {
-        googleId: user.googleId,
-        name: user.name,
+  const name = user.name
+    ? Array.from(user.name).slice(0, 120).join("")
+    : null;
+  const { error } = await getSupabaseAdminClient()
+    .from("users")
+    .upsert(
+      {
+        google_id: user.googleId,
+        name,
         email: user.email,
-        lastSignInAt: signedInAt,
       },
-      $setOnInsert: { createdAt: signedInAt },
-    },
-    { upsert: true },
-  );
+      { onConflict: "google_id", ignoreDuplicates: true },
+    );
+
+  if (error) {
+    throw new Error(`Supabase user upsert failed: ${error.message}`);
+  }
 }
