@@ -1,34 +1,30 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "@/data/siteConfig";
-import {
-  insertAccountOpenClick,
-  getVisitorId,
-  setVisitorCookie,
-} from "@/lib/activity";
+import { auth } from "@/lib/auth";
+import { markAccountOpenClicked } from "@/lib/users";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const visitor = getVisitorId(request);
+  const session = await auth();
   const destination = siteConfig.accountOpeningLink
     ? new URL(siteConfig.accountOpeningLink)
     : new URL("/#contact", request.url);
   const response = NextResponse.redirect(destination);
 
-  if (visitor.isNew) {
-    setVisitorCookie(response, visitor.id);
+  if (session?.user?.id && session.user.email) {
+    after(async () => {
+      try {
+        await markAccountOpenClicked({
+          userId: session.user.id,
+          name: session.user.name ?? null,
+          email: session.user.email!,
+        });
+      } catch (error) {
+        console.error("Account-open click user update failed", error);
+      }
+    });
   }
-
-  after(async () => {
-    try {
-      await insertAccountOpenClick({
-        visitorId: visitor.id,
-        clickedAt: new Date(),
-      });
-    } catch (error) {
-      console.error("Account-open click tracking failed", error);
-    }
-  });
 
   return response;
 }

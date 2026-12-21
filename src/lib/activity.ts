@@ -17,11 +17,6 @@ export interface ContactEnquiry {
   emailNotificationStatus: "sent" | "failed";
 }
 
-export interface AccountOpenClick {
-  visitorId: string;
-  clickedAt: Date;
-}
-
 export async function insertContactEnquiry(
   enquiry: ContactEnquiry,
 ): Promise<void> {
@@ -42,21 +37,6 @@ export async function insertContactEnquiry(
 
   if (error) {
     throw new Error(`Supabase contact enquiry insert failed: ${error.message}`);
-  }
-}
-
-export async function insertAccountOpenClick(
-  click: AccountOpenClick,
-): Promise<void> {
-  const { error } = await getSupabaseClient()
-    .from("account_open_clicks")
-    .insert({
-      visitor_id: click.visitorId,
-      clicked_at: click.clickedAt.toISOString(),
-    });
-
-  if (error) {
-    throw new Error(`Supabase account-open click insert failed: ${error.message}`);
   }
 }
 
