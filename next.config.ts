@@ -7,6 +7,7 @@ const nextConfig = (phase: string): NextConfig => ({
   turbopack: {
     root: process.cwd(),
   },
+  allowedDevOrigins: ["10.216.129.238.sslip.io", "*.sslip.io"],
   async redirects() {
     return [
       { source: "/about", destination: "/#about", permanent: true },
