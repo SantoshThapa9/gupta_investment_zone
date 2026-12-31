@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { Fragment, useState, useRef, useEffect } from "react";
 import {
   ArrowUpRight,
   Headset,
@@ -24,6 +24,53 @@ const SUGGESTED_QUESTIONS = [
   "How can I contact you?",
 ];
 
+function renderMessageText(text: string) {
+  const linkPattern =
+    /(<a\b[^>]*>.*?<\/a>|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|https?:\/\/[^\s<>"']+)/gi;
+  const parts = text.split(linkPattern);
+
+  return parts.map((part, index) => {
+    const anchorMatch = part.match(
+      /^<a\b[^>]*href=(["'])(.*?)\1[^>]*>(.*?)<\/a>$/i,
+    );
+    const markdownMatch = !anchorMatch
+      ? part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/i)
+      : null;
+    const isBareUrl = !anchorMatch && !markdownMatch && /^https?:\/\//i.test(part);
+    if (!anchorMatch && !markdownMatch && !isBareUrl) return part;
+
+    const rawHref = anchorMatch?.[2] ?? markdownMatch?.[2] ?? part;
+    const hrefMarkdownMatch = rawHref.match(/^\[[^\]]+\]\((https?:\/\/[^)\s]+)\)$/i);
+    const rawUrl = hrefMarkdownMatch?.[1] ?? rawHref;
+    const punctuation = rawUrl.match(/[),.!?;:]+$/)?.[0] ?? "";
+    const href = punctuation ? rawUrl.slice(0, -punctuation.length) : rawUrl;
+    try {
+      const url = new URL(href);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return part;
+    } catch {
+      return anchorMatch?.[3].replace(/<[^>]*>/g, "") ?? part;
+    }
+
+    const label =
+      anchorMatch?.[3].replace(/<[^>]*>/g, "") ??
+      markdownMatch?.[1] ??
+      href;
+    return (
+      <Fragment key={`${index}-${href}`}>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="break-all font-medium text-[#246b45] underline decoration-[#8bb69a] underline-offset-2 hover:text-[#173f2b] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#397451]"
+        >
+          {label}
+        </a>
+        {punctuation}
+      </Fragment>
+    );
+  });
+}
+
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -33,8 +80,6 @@ export default function Chatbot() {
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isSendingRef = useRef(false);
-  const sendTimesRef = useRef<number[]>([]);
-  const rateLimitNoticeUntilRef = useRef(0);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,29 +95,7 @@ export default function Chatbot() {
       return;
     }
 
-    const now = Date.now();
-    const recentSendTimes = sendTimesRef.current.filter(
-      (sentAt) => now - sentAt < 60_000,
-    );
-    if (recentSendTimes.length >= 5) {
-      if (now >= rateLimitNoticeUntilRef.current) {
-        const waitSeconds = Math.ceil(
-          (recentSendTimes[0] + 60_000 - now) / 1000,
-        );
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            text: `You’ve reached the chat limit. Please wait ${waitSeconds} seconds before sending another message.`,
-          },
-        ]);
-        rateLimitNoticeUntilRef.current = now + waitSeconds * 1000;
-      }
-      return;
-    }
-
     isSendingRef.current = true;
-    sendTimesRef.current = [...recentSendTimes, now];
     setMessages((prev) => [...prev, { role: "user", text: trimmed }]);
     setInput("");
     setIsTyping(true);
@@ -198,7 +221,9 @@ export default function Chatbot() {
                       : "rounded-bl-[.4rem] border border-[#e4e9e2] bg-white text-[#304339]"
                   }`}
                 >
-                  {msg.text}
+                  {msg.role === "assistant"
+                    ? renderMessageText(msg.text)
+                    : msg.text}
                 </div>
               </div>
             ))}
@@ -268,7 +293,7 @@ export default function Chatbot() {
             </button>
           </form>
           <p className="bg-white px-4 pb-3 text-center text-[10px] text-[#8a958c]">
-            Messages aren’t saved in our database. Please avoid sensitive details.
+            Chat history isn’t saved. One-question AI replies may be cached for up to 24 hours; avoid sensitive details.
           </p>
         </div>
       )}

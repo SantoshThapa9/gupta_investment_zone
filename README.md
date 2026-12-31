@@ -35,6 +35,7 @@ in the separate [`giz-course`](../giz-course/README.md) app.
 - Google OAuth credentials
 - EmailJS account for contact-form notifications
 - OpenAI API key for the website chatbot
+- Upstash Redis REST URL and token for shared chat rate limits and response caching
 
 ## Local development
 
@@ -64,7 +65,8 @@ app's environment file; it does not need Cashfree credentials.
 | `COURSE_URL` | Landing only | Course links | Course app URL; defaults to `http://localhost:3001` |
 | `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` | Landing only | Contact notifications | EmailJS configuration |
 | `OPENAI_API_KEY` | Landing only | Chatbot | OpenAI API key |
-| `OPENAI_MODEL` | Landing only | Optional | Defaults to `gpt-4o-mini` |
+| `OPENAI_MODEL` | Landing only | Optional | Defaults to `gpt-6-luna` |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Landing only | Chatbot | HTTPS Upstash Redis REST endpoint and bearer token for shared rate limits and answer cache |
 
 Never commit secrets or use `NEXT_PUBLIC_*` variables for Google, EmailJS, or
 OpenAI credentials. The Supabase publishable key is designed to be public. The
@@ -126,9 +128,13 @@ app uses the same Supabase project. See its
 | OpenAI | Generates chat responses from server-side business context; transcripts are not stored |
 | YouTube | Loads the configured channel feed; no API key is required |
 
-The chat API limits requests in memory per process. Limits are not shared across
-serverless instances or nodes. Configure provider spend limits and alerts for OpenAI,
-and configure rate protection at the hosting or proxy layer for production traffic.
+The chat API uses Upstash Redis for shared visitor and IP limits (5/minute and
+40/day per visitor; 20/minute and 100/day per IP). Predefined FAQ replies bypass
+OpenAI. One-question AI replies are cached for 24 hours using a hashed question
+key; raw questions are not stored in Redis. Redis errors prevent new chat requests
+so rate limits cannot silently fall back to per-instance memory. Configure provider
+spend limits and alerts for OpenAI, and configure rate protection at the hosting or
+proxy layer for production traffic.
 
 ## Commands
 
